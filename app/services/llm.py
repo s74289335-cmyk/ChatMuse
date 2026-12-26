@@ -46,6 +46,19 @@ def _context(chunks: list[dict]) -> str:
     )
 
 
+def _clean_text(text: str) -> str:
+    """Normalize model output to clean plain text (no Markdown emphasis markers)."""
+    text = (text or "").strip()
+    if not text:
+        return ""
+    # Remove Markdown bold/italic/code markers that render as raw symbols in plain-text UI.
+    text = text.replace("**", "").replace("__", "").replace("`", "")
+    text = re.sub(r"(?m)^\s*[\*\u2022]\s+", "- ", text)
+    text = re.sub(r"(?m)^#{1,6}\s+", "", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+
 def select_chunks(question: str, chunks: list[dict], limit: int = 6) -> list[dict]:
     """Second-stage passage selector: pick the excerpts actually relevant to the question."""
     catalog = "\n\n".join(
@@ -81,6 +94,8 @@ return exactly: {NOT_FOUND}
 If only a portion is supported, answer only that portion and clearly state what is not specified.
 Cite supporting page numbers in square brackets, e.g. [Page 3].
 Be precise with names, dates, quantities, units, and qualifications.
+Write in clean plain text with no Markdown formatting: never use asterisks (** or *),
+underscores, backticks, or headings. Use short sentences or simple "- " bullet lines.
 
 DOCUMENT CONTEXT:
 {context}
@@ -88,7 +103,7 @@ DOCUMENT CONTEXT:
 QUESTION:
 {question}
 """
-    return _call(prompt)
+    return _clean_text(_call(prompt))
 
 
 def verify_answer(question: str, answer: str, chunks: list[dict]) -> dict:
@@ -110,6 +125,7 @@ Return ONLY valid JSON with this schema:
 "contradictions": [string], "reason": string, "page_numbers": [integer]}}
 If answer is the exact abstention sentence "{NOT_FOUND}", mark supported true only if the
 excerpts genuinely lack enough evidence to answer the question.
+Write the "reason" field in clean plain text without Markdown markers such as ** or *.
 
 QUESTION: {question}
 PROPOSED ANSWER: {answer}
@@ -124,7 +140,7 @@ DOCUMENT EXCERPTS:
             "confidence": float(data.get("confidence", 0)),
             "unsupported_claims": data.get("unsupported_claims", []),
             "contradictions": data.get("contradictions", []),
-            "reason": str(data.get("reason", "No verification reason returned.")),
+            "reason": _clean_text(str(data.get("reason", "No verification reason returned."))),
             "page_numbers": data.get("page_numbers", []),
         }
     except (ValueError, TypeError, IndexError):
