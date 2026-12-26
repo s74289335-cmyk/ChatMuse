@@ -12,7 +12,7 @@
 - Generates 384-dimensional embeddings locally — by default with a deterministic offline hashed embedder (no model download / internet required); optionally switch to `sentence-transformers/all-MiniLM-L6-v2` via `EMBEDDING_BACKEND=sentence-transformers`.
 - Stores chunk vectors in a persistent ChromaDB collection (per document).
 - Retrieves the most relevant chunks for a question.
-- Generates an answer using Groq (gpt-oss-120b), constrained to retrieved document evidence.
+- Generates an answer using Groq (qwen3.8-27b), constrained to retrieved document evidence.
 - **Bonus (second AI agent):** runs an independent evidence-verification pass that checks whether the draft answer is supported by the retrieved chunks. Unsupported drafts are rejected.
 - Returns exactly `Information not found in the document.` when relevant/supporting evidence is unavailable.
 - Exposes the functionality through FastAPI, with an anime-styled web UI at `/` and a live UI preview in `docs/chatmuse-preview.svg`.
@@ -147,7 +147,7 @@ When the answer is not supported by the document, the API returns:
 See `.env.example`:
 
 - `GROQ_API_KEY` (required for answering)
-- `GROQ_MODEL` (default: `openai/gpt-oss-120b`)
+- `GROQ_MODEL` (default: `qwen/qwen3.8-27b`)
 - `EMBEDDING_BACKEND` (`hashed` default, offline; or `sentence-transformers`)
 - `EMBEDDING_MODEL` (used only when `EMBEDDING_BACKEND=sentence-transformers`)
 - `CHROMA_PATH` / `UPLOAD_DIR` (storage paths)

@@ -501,7 +501,14 @@ def ask_question(payload: AskRequest):
         sources = [{"page": c["page"], "chunk_id": c["id"], "relevance_distance": round(c["distance"], 4)} for c in chunks]
         return AskResponse(answer=draft, supported=True, verification=audit, sources=sources)
     except Exception as exc:
-        raise HTTPException(502, f"AI processing failed: {exc}") from exc
+        msg = str(exc)
+        if "429" in msg or "rate_limit" in msg.lower():
+            raise HTTPException(
+                429,
+                "Groq free-tier rate limit reached. Wait a few seconds and try again "
+                "(or set GROQ_MODEL to a lighter model in .env).",
+            ) from exc
+        raise HTTPException(502, f"AI processing failed: {msg}") from exc
 
 
 @app.get("/documents")
