@@ -38,244 +38,302 @@ def home():
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ChatMuse</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' x='6' font-size='48'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' x='6' font-size='48'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
   <style>
     :root{
-      --bg:#0f1020; --bg2:#17182d; --card:#1b1d35cc; --card-solid:#1e2040;
-      --text:#f6f3ff; --muted:#b9b3d9; --accent:#b388ff; --accent2:#ff8bd5;
-      --accent3:#7ee7d6; --border:#ffffff1a; --ok:#67e8a5; --warn:#ffd37a; --bad:#ff8fa3;
-      --shadow:0 10px 40px rgba(0,0,0,.35);
+      --bg:#0b0f1a; --bg-elev:#121826; --bg-elev-2:#161d2f;
+      --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.16);
+      --text:#eef2ff; --muted:#98a2b8; --muted-2:#c7d0e1;
+      --accent:#7c8cff; --accent-2:#9b7bff; --accent-soft:rgba(124,140,255,.12);
+      --ok:#4ade9a; --ok-soft:rgba(74,222,154,.12);
+      --warn:#f6c76e; --warn-soft:rgba(246,199,110,.12);
+      --bad:#fb7185; --bad-soft:rgba(251,113,133,.12);
+      --shadow:0 24px 80px rgba(0,0,0,.35);
+      --radius:20px;
     }
     *{box-sizing:border-box}
+    html,body{height:100%}
     body{
-      margin:0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-      color:var(--text); background: radial-gradient(1200px 700px at 10% -10%, #3a2a6a 0%, transparent 60%),
-      radial-gradient(900px 600px at 100% 0%, #6a2a5a 0%, transparent 55%),
-      linear-gradient(180deg, #0d0e1a 0%, #14162a 100%);
-      min-height:100vh; overflow-x:hidden;
+      margin:0; color:var(--text);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background:var(--bg); overflow-x:hidden;
     }
-    .stars{position:fixed; inset:0; pointer-events:none; background-image:
-      radial-gradient(2px 2px at 20px 30px, #fff8, transparent 60%),
-      radial-gradient(1.5px 1.5px at 120px 90px, #fff6, transparent 60%),
-      radial-gradient(2px 2px at 220px 160px, #ffd6ff88, transparent 60%),
-      radial-gradient(1.5px 1.5px at 320px 60px, #fff7, transparent 60%),
-      radial-gradient(2px 2px at 420px 220px, #b3ffe988, transparent 60%);
-      background-size: 520px 260px; opacity:.7; animation: drift 40s linear infinite;}
-    @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-260px)}}
-    .wrap{max-width:1200px; margin:0 auto; padding:28px 20px 40px; position:relative;}
-    .top{display:flex; gap:24px; align-items:center; justify-content:space-between; margin-bottom:22px; flex-wrap:wrap;}
-    .brand{display:flex; gap:16px; align-items:center;}
-    .logo{
-      width:64px; height:64px; border-radius:20px; display:grid; place-items:center;
-      background:linear-gradient(135deg, #b388ff, #ff8bd5); box-shadow:0 10px 30px #b388ff55;
-      font-size:30px; animation: float 4s ease-in-out infinite;
+    /* ambient background */
+    .ambient{position:fixed; inset:0; z-index:-2; overflow:hidden; pointer-events:none; background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(124,140,255,.22), transparent 60%),
+      radial-gradient(ellipse 700px 420px at 85% 10%, rgba(155,123,255,.16), transparent 60%),
+      linear-gradient(180deg,#0a0e19 0%, #0f1524 100%);}
+    .orb{position:absolute; border-radius:50%; filter:blur(1px); opacity:.55; animation:floatOrb 18s ease-in-out infinite;}
+    .orb.a{width:420px;height:420px;left:-80px;top:120px;background:radial-gradient(circle at 30% 30%, rgba(124,140,255,.35), rgba(124,140,255,0) 70%); animation-duration:22s;}
+    .orb.b{width:340px;height:340px;right:-60px;top:40px;background:radial-gradient(circle at 30% 30%, rgba(167,139,250,.28), rgba(167,139,250,0) 70%); animation-duration:18s; animation-delay:-6s;}
+    .gridlines{position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px); background-size:56px 56px; mask-image:radial-gradient(ellipse 70% 70% at 50% 20%, #000 30%, transparent 100%);}
+    @keyframes floatOrb{0%,100%{transform:translate3d(0,0,0) scale(1)}33%{transform:translate3d(30px,-20px,0) scale(1.03)}66%{transform:translate3d(-20px,24px,0) scale(.98)}}
+
+    .app{max-width:1320px; margin:0 auto; padding:32px 24px 28px; min-height:100vh; display:flex; flex-direction:column;}
+    /* header */
+    .header{display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:28px; animation:fadeDown .7s ease both;}
+    .brand{display:flex; align-items:center; gap:14px;}
+    .mark{
+      width:44px; height:44px; border-radius:14px; display:grid; place-items:center;
+      background:linear-gradient(135deg, rgba(124,140,255,.95), rgba(155,123,255,.95));
+      box-shadow:0 8px 28px rgba(124,140,255,.28), inset 0 1px 0 rgba(255,255,255,.35);
+      color:white; font-size:20px; position:relative; overflow:hidden;
     }
-    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-    h1{margin:0; font-size:clamp(28px,4vw,42px); line-height:1.05; letter-spacing:-.02em;}
-    h1 span{background:linear-gradient(90deg,#d6c2ff,#ffb0e6,#9ef3e7); -webkit-background-clip:text; background-clip:text; color:transparent;}
-    .tag{color:var(--muted); margin-top:6px; font-size:15px;}
-    .pill{padding:10px 14px; border:1px solid var(--border); background:#ffffff0d; border-radius:999px; color:var(--muted); font-size:13px; backdrop-filter: blur(8px);}
-    .pill b{color:var(--text)}
-    .grid{display:grid; grid-template-columns: 360px 1fr; gap:20px;}
-    @media (max-width: 980px){.grid{grid-template-columns:1fr;}}
-    .card{
-      background:linear-gradient(180deg, #ffffff12, #ffffff08); border:1px solid var(--border);
-      border-radius:24px; box-shadow:var(--shadow); backdrop-filter: blur(10px); overflow:hidden;
+    .mark::after{content:""; position:absolute; inset:-40%; background:linear-gradient(115deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%); transform:translateX(-120%); animation:sheen 5s ease-in-out infinite;}
+    @keyframes sheen{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+    .brand h1{margin:0; font-size:24px; font-weight:650; letter-spacing:-.02em; color:#f8faff;}
+    .brand p{margin:3px 0 0; font-size:13px; color:var(--muted); letter-spacing:.01em;}
+    .header-right{display:flex; align-items:center; gap:10px;}
+    .status-pill{
+      display:inline-flex; align-items:center; gap:8px; padding:9px 14px; border-radius:999px;
+      background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--muted-2); font-size:12px; font-weight:500;
+      backdrop-filter:blur(10px);
     }
-    .card-h{padding:18px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px;}
-    .card-h h2{margin:0; font-size:16px; font-weight:700; letter-spacing:.01em;}
-    .card-b{padding:20px;}
-    .muted{color:var(--muted); font-size:14px; line-height:1.6;}
-    .upload-box{
-      border:1.5px dashed #b388ff66; border-radius:18px; padding:18px; background:#b388ff0d; text-align:center;
-      transition:.2s ease; margin-top:14px;
+    .dot{width:7px; height:7px; border-radius:50%; background:var(--warn); box-shadow:0 0 0 4px rgba(246,199,110,.12); transition:all .3s ease;}
+    .dot.ready{background:var(--ok); box-shadow:0 0 0 4px rgba(74,222,154,.12);}
+
+    /* layout */
+    .workspace{display:grid; grid-template-columns:380px minmax(0,1fr); gap:22px; flex:1; min-height:0;}
+    @media (max-width: 1040px){.workspace{grid-template-columns:1fr;}}
+
+    .panel{
+      background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));
+      border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
+      backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+      animation:fadeUp .7s ease both;
     }
-    .upload-box:hover{border-color:#d0b2ff; background:#b388ff18;}
-    input[type="file"]{width:100%; color:var(--muted); font-size:13px;}
+    .panel.side{animation-delay:.05s;}
+    .panel.main{animation-delay:.12s; display:flex; flex-direction:column; min-height:720px;}
+    @keyframes fadeUp{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:translateY(0)}}
+    @keyframes fadeDown{from{opacity:0; transform:translateY(-10px)}to{opacity:1; transform:translateY(0)}}
+
+    .panel-head{padding:20px 22px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:12px;}
+    .panel-head h2{margin:0; font-size:14px; font-weight:600; letter-spacing:.01em; color:#f3f6ff;}
+    .panel-body{padding:22px;}
+
+    .badge{
+      display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px;
+      font-size:11px; font-weight:600; letter-spacing:.02em; border:1px solid transparent; transition:all .25s ease;
+    }
+    .badge.neutral{color:var(--muted); background:rgba(255,255,255,.04); border-color:var(--line);}
+    .badge.ok{color:#a7f3ce; background:var(--ok-soft); border-color:rgba(74,222,154,.2);}
+    .badge.warn{color:#fde6a7; background:var(--warn-soft); border-color:rgba(246,199,110,.2);}
+
+    /* upload area */
+    .drop{
+      border:1px dashed rgba(124,140,255,.35); background:rgba(124,140,255,.04); border-radius:16px;
+      padding:26px 20px; text-align:center; transition:all .25s ease; position:relative;
+    }
+    .drop:hover{border-color:rgba(124,140,255,.6); background:rgba(124,140,255,.07); transform:translateY(-1px);}
+    .drop-icon{
+      width:46px; height:46px; margin:0 auto 14px; border-radius:14px; display:grid; place-items:center;
+      background:rgba(124,140,255,.12); color:#aeb8ff; border:1px solid rgba(124,140,255,.18);
+    }
+    .drop-title{font-size:14px; font-weight:550; color:#edf1ff; margin-bottom:6px;}
+    .drop-sub{font-size:12px; color:var(--muted); margin-bottom:16px;}
+    input[type="file"]{width:100%; color:var(--muted); font-size:12px; margin-bottom:14px;}
+    input[type="file"]::file-selector-button{
+      margin-right:10px; padding:8px 12px; border-radius:10px; border:1px solid var(--line-strong);
+      background:rgba(255,255,255,.06); color:var(--text); font:inherit; font-size:12px; cursor:pointer;
+    }
     .btn{
-      appearance:none; border:0; border-radius:14px; padding:12px 16px; font-weight:700; font-size:14px; cursor:pointer;
-      transition:transform .08s ease, filter .2s ease, box-shadow .2s ease; color:#1a1230;
-      background:linear-gradient(135deg,#caa8ff,#ffb3e4); box-shadow:0 8px 24px #b388ff44; width:100%;
+      appearance:none; border:0; border-radius:12px; padding:12px 18px; font:inherit; font-weight:600; font-size:13px;
+      cursor:pointer; color:white; background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow:0 8px 24px rgba(124,140,255,.25); transition:all .2s ease; position:relative; width:100%;
     }
-    .btn:hover{filter:brightness(1.04)} .btn:active{transform:translateY(1px)}
-    .btn:disabled{opacity:.6; cursor:not-allowed; transform:none}
-    .btn.secondary{background:#ffffff12; color:var(--text); box-shadow:none; border:1px solid var(--border);}
+    .btn:hover{transform:translateY(-1px); box-shadow:0 12px 30px rgba(124,140,255,.32); filter:saturate(1.05);}
+    .btn:active{transform:translateY(0);}
+    .btn:disabled{opacity:.65; cursor:not-allowed; transform:none; box-shadow:none;}
+    .btn.secondary{
+      background:rgba(255,255,255,.04); color:var(--muted-2); border:1px solid var(--line);
+      box-shadow:none; width:auto; white-space:nowrap;
+    }
+    .btn.secondary:hover{background:rgba(255,255,255,.08); color:var(--text);}
+    .btn-inner{display:inline-flex; align-items:center; gap:10px; justify-content:center;}
+    .spinner{
+      width:15px; height:15px; border:2px solid rgba(255,255,255,.25); border-top-color:#fff;
+      border-radius:50%; animation:spin .8s linear infinite; display:none;
+    }
+    .loading .spinner{display:inline-block;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .field{margin-top:20px;}
+    label{display:block; font-size:12px; font-weight:600; color:#dbe3f5; margin-bottom:8px; letter-spacing:.01em;}
     .row{display:flex; gap:10px; align-items:center;}
-    .field{margin-top:14px;}
-    label{display:block; font-size:13px; color:#e9e2ff; margin-bottom:8px; font-weight:600;}
     .input, textarea{
-      width:100%; background:#0f1124; color:var(--text); border:1px solid #ffffff1f; border-radius:14px;
-      padding:13px 14px; font:inherit; font-size:14px; outline:none; transition:border .2s, box-shadow .2s;
+      width:100%; background:rgba(8,12,22,.55); color:var(--text); border:1px solid var(--line);
+      border-radius:12px; padding:13px 14px; font:inherit; font-size:13px; outline:none;
+      transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
     }
-    .input:focus, textarea:focus{border-color:#caa8ff88; box-shadow:0 0 0 4px #b388ff1f;}
-    textarea{min-height:96px; resize:vertical; line-height:1.5;}
+    .input::placeholder, textarea::placeholder{color:#6f7a91;}
+    .input:focus, textarea:focus{border-color:rgba(124,140,255,.55); box-shadow:0 0 0 4px rgba(124,140,255,.1); background:rgba(8,12,22,.8);}
+    textarea{min-height:92px; resize:vertical; line-height:1.6;}
+
+    .meta{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px;}
+    .metric{padding:14px 16px; border-radius:14px; background:rgba(255,255,255,.03); border:1px solid var(--line);}
+    .metric .k{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-weight:600;}
+    .metric .v{margin-top:8px; font-size:22px; font-weight:650; color:#f4f7ff; letter-spacing:-.01em;}
+
     .status{
-      margin-top:14px; padding:14px; border-radius:14px; background:#0d0f20; border:1px solid var(--border);
-      font-size:13px; color:var(--muted); line-height:1.6; white-space:pre-wrap; word-break:break-word;
+      margin-top:20px; padding:14px 16px; border-radius:14px; background:rgba(255,255,255,.025); border:1px solid var(--line);
+      font-size:12px; color:var(--muted); line-height:1.7; white-space:pre-wrap; word-break:break-word; min-height:52px;
+      transition:all .25s ease;
     }
-    .status.ok{border-color:#67e8a555; color:#c9ffe3;}
-    .status.bad{border-color:#ff8fa355; color:#ffd7de;}
-    .meta{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;}
-    .meta .m{background:#ffffff0a; border:1px solid var(--border); border-radius:14px; padding:12px;}
-    .m .k{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em;}
-    .m .v{margin-top:6px; font-size:18px; font-weight:700;}
+    .status.ok{border-color:rgba(74,222,154,.2); background:rgba(74,222,154,.05); color:#cdeee0;}
+    .status.bad{border-color:rgba(251,113,133,.2); background:rgba(251,113,133,.05); color:#ffdbe1;}
+
     /* chat */
-    .chat{display:flex; flex-direction:column; min-height:680px;}
-    .chat-log{flex:1; padding:22px; overflow:auto; display:flex; flex-direction:column; gap:16px;}
-    .msg{display:flex; gap:12px; max-width:92%;}
+    .chat-log{flex:1; padding:24px; overflow:auto; display:flex; flex-direction:column; gap:18px; scroll-behavior:smooth;}
+    .empty{margin:auto; text-align:center; max-width:420px; padding:40px 20px; animation:fadeUp .8s ease .2s both;}
+    .empty-icon{
+      width:64px; height:64px; margin:0 auto 20px; border-radius:20px; display:grid; place-items:center;
+      background:linear-gradient(180deg, rgba(124,140,255,.16), rgba(124,140,255,.06));
+      border:1px solid rgba(124,140,255,.18); color:#aeb8ff;
+    }
+    .empty h3{margin:0 0 10px; font-size:20px; font-weight:600; letter-spacing:-.01em; color:#f5f7ff;}
+    .empty p{margin:0; font-size:14px; line-height:1.75; color:var(--muted);}
+
+    .msg{display:flex; gap:12px; max-width:84%; animation:msgIn .35s ease both;}
+    @keyframes msgIn{from{opacity:0; transform:translateY(10px) scale(.98)}to{opacity:1; transform:translateY(0) scale(1)}}
     .msg.user{align-self:flex-end; flex-direction:row-reverse;}
     .avatar{
-      width:38px; height:38px; border-radius:14px; flex:0 0 auto; display:grid; place-items:center; font-size:18px;
-      background:#ffffff12; border:1px solid var(--border);
+      width:34px; height:34px; border-radius:12px; flex:0 0 auto; display:grid; place-items:center;
+      font-size:12px; font-weight:700; border:1px solid var(--line); background:rgba(255,255,255,.05); color:var(--muted-2);
     }
-    .msg.bot .avatar{background:linear-gradient(135deg,#7c5cff55,#ff8bd555); border-color:#caa8ff44;}
+    .msg.bot .avatar{background:linear-gradient(135deg, rgba(124,140,255,.35), rgba(155,123,255,.35)); color:#e9ecff; border-color:rgba(124,140,255,.25);}
+    .msg.user .avatar{background:rgba(255,255,255,.08); color:#eef2ff;}
     .bubble{
-      padding:14px 16px; border-radius:18px; line-height:1.65; font-size:15px; border:1px solid var(--border);
-      background:#ffffff0d; white-space:pre-wrap; word-wrap:break-word;
+      padding:14px 16px; border-radius:16px; line-height:1.75; font-size:14px; border:1px solid var(--line);
+      background:rgba(255,255,255,.035); color:#e7ebf5; white-space:pre-wrap; word-wrap:break-word;
+      box-shadow:0 2px 10px rgba(0,0,0,.08);
     }
-    .msg.user .bubble{background:linear-gradient(135deg,#7c5cff,#b86ad9); color:white; border-color:#caa8ff55;}
-    .msg.bot .bubble{background:#1a1c38; }
-    .sources{margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;}
+    .msg.user .bubble{
+      background:linear-gradient(135deg, rgba(124,140,255,.95), rgba(130,110,235,.95));
+      color:#fff; border-color:rgba(255,255,255,.12);
+    }
+    .msg.bot .bubble{border-top-left-radius:6px;}
+    .msg.user .bubble{border-top-right-radius:6px;}
+
+    .sources{margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;}
     .chip{
-      font-size:11px; padding:6px 10px; border-radius:999px; background:#ffffff10; border:1px solid var(--border); color:#ddd6ff;
+      display:inline-flex; align-items:center; padding:5px 9px; border-radius:999px; font-size:11px; font-weight:500;
+      background:rgba(255,255,255,.05); border:1px solid var(--line); color:#cfd7ea;
     }
-    .chip.ok{background:#67e8a51a; border-color:#67e8a555; color:#bff5d8;}
-    .chip.warn{background:#ffd37a1a; border-color:#ffd37a55; color:#ffe7b0;}
-    .composer{padding:18px 20px; border-top:1px solid var(--border); background:#12142a99;}
-    .composer .row{align-items:flex-end;}
-    .send{width:auto; min-width:120px; padding:14px 20px;}
-    .hint{margin-top:10px; font-size:12px; color:#a9a1c9;}
-    /* mascot */
-    .mascot-wrap{position:relative; height:180px; margin-bottom:10px; display:grid; place-items:center;}
-    .mascot{width:170px; height:170px; animation: bob 3.6s ease-in-out infinite; filter: drop-shadow(0 10px 25px rgba(179,136,255,.35));}
-    @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
-    .sparkle{position:absolute; font-size:18px; animation: twinkle 2.4s ease-in-out infinite; opacity:.9;}
-    .s1{top:10px; left:24%; animation-delay:0s}.s2{top:26px; right:22%; animation-delay:.6s}.s3{bottom:18px; left:28%; animation-delay:1.2s}
-    @keyframes twinkle{0%,100%{transform:scale(.8) translateY(0); opacity:.4}50%{transform:scale(1.2) translateY(-6px); opacity:1}}
-    .welcome{padding:26px 24px; text-align:center; max-width:560px; margin:10px auto 0;}
-    .welcome h3{margin:0 0 10px 0; font-size:22px;}
-    .welcome p{margin:0; color:var(--muted); line-height:1.7;}
-    .mini{font-size:12px; color:#a8a0c8; margin-top:10px;}
-    .footer{margin-top:18px; text-align:center; color:#9c93bd; font-size:12px;}
-    a{color:#d7c7ff}
+    .chip.ok{background:var(--ok-soft); border-color:rgba(74,222,154,.2); color:#baf2d7;}
+    .chip.warn{background:var(--warn-soft); border-color:rgba(246,199,110,.2); color:#fde7ae;}
+
+    /* typing indicator */
+    .typing{display:inline-flex; align-items:center; gap:5px; padding:4px 2px;}
+    .typing span{width:7px; height:7px; border-radius:50%; background:#9aa6d1; animation:bounce 1.2s infinite ease-in-out;}
+    .typing span:nth-child(2){animation-delay:.16s}
+    .typing span:nth-child(3){animation-delay:.32s}
+    @keyframes bounce{0%,80%,100%{transform:translateY(0); opacity:.35}40%{transform:translateY(-5px); opacity:1}}
+
+    .composer{padding:18px 22px 20px; border-top:1px solid var(--line); background:rgba(10,14,24,.35);}
+    .composer-row{display:flex; gap:12px; align-items:flex-end;}
+    .send{width:auto; min-width:112px; padding:13px 22px; flex:0 0 auto;}
+    .hint{margin-top:10px; font-size:11px; color:#7f8aa3; letter-spacing:.01em;}
+    .hint kbd{font:inherit; padding:1px 5px; border-radius:5px; background:rgba(255,255,255,.06); border:1px solid var(--line); color:#aab4cc;}
+
+    .footer{margin-top:20px; padding:8px 4px; display:flex; justify-content:space-between; gap:16px; align-items:center; color:#72809a; font-size:12px;}
+    .footer a{color:#aab6da; text-decoration:none; transition:color .2s;}
+    .footer a:hover{color:#dbe4ff;}
     .hidden{display:none !important;}
+
+    @media (max-width: 700px){
+      .app{padding:20px 16px;}
+      .msg{max-width:94%;}
+      .composer-row{flex-direction:column; align-items:stretch;}
+      .send{width:100%;}
+      .header{flex-direction:column; align-items:flex-start;}
+    }
+    @media (prefers-reduced-motion: reduce){
+      *,*::before,*::after{animation:none !important; transition:none !important; scroll-behavior:auto !important;}
+    }
   </style>
 </head>
 <body>
-  <div class="stars"></div>
-  <div class="wrap">
-    <div class="top">
+  <div class="ambient"><div class="orb a"></div><div class="orb b"></div><div class="gridlines"></div></div>
+  <div class="app">
+    <header class="header">
       <div class="brand">
-        <div class="logo">✦</div>
+        <div class="mark">✦</div>
         <div>
-          <h1><span>ChatMuse</span></h1>
+          <h1>ChatMuse</h1>
+          <p>Document intelligence workspace</p>
         </div>
       </div>
-    </div>
+      <div class="header-right">
+        <div class="status-pill"><span class="dot" id="topDot"></span><span id="topStatus">No document loaded</span></div>
+      </div>
+    </header>
 
-    <div class="grid">
-      <div class="card">
-        <div class="card-h">
+    <div class="workspace">
+      <section class="panel side">
+        <div class="panel-head">
           <h2>Document</h2>
-          <span id="docBadge" class="chip warn">No document</span>
+          <span id="docBadge" class="badge warn">No document</span>
         </div>
-        <div class="card-b">
-          <div class="mascot-wrap">
-            <div class="sparkle s1">✦</div>
-            <div class="sparkle s2">✨</div>
-            <div class="sparkle s3">✧</div>
-            <!-- Cute anime-style muse mascot (inline SVG, no external assets) -->
-            <svg class="mascot" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ChatMuse mascot">
-              <defs>
-                <linearGradient id="hair" x1="0" x2="1"><stop offset="0%" stop-color="#c9a7ff"/><stop offset="100%" stop-color="#ff9fdc"/></linearGradient>
-                <linearGradient id="dress" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#7c6cff"/><stop offset="100%" stop-color="#4f46a8"/></linearGradient>
-                <radialGradient id="blushL" cx="35%" cy="60%" r="20%"><stop offset="0%" stop-color="#ff9ec9" stop-opacity=".9"/><stop offset="100%" stop-color="#ff9ec9" stop-opacity="0"/></radialGradient>
-                <radialGradient id="blushR" cx="65%" cy="60%" r="20%"><stop offset="0%" stop-color="#ff9ec9" stop-opacity=".9"/><stop offset="100%" stop-color="#ff9ec9" stop-opacity="0"/></radialGradient>
-              </defs>
-              <!-- hair back -->
-              <path d="M45 95 C35 55 60 25 110 22 C160 20 188 58 176 105 C182 140 165 170 140 178 L80 178 C55 168 40 140 45 95Z" fill="url(#hair)"/>
-              <!-- body/dress -->
-              <path d="M78 150 L142 150 L160 200 L60 200 Z" fill="url(#dress)" rx="10"/>
-              <path d="M98 145 L122 145 L126 162 L94 162 Z" fill="#f3d7ff"/>
-              <!-- neck -->
-              <rect x="101" y="126" width="18" height="18" rx="6" fill="#ffdccc"/>
-              <!-- face -->
-              <ellipse cx="110" cy="95" rx="44" ry="46" fill="#ffe8d9"/>
-              <!-- bangs/front hair -->
-              <path d="M67 88 C66 55 86 38 112 37 C142 36 158 58 154 90 C145 78 132 74 120 82 C108 72 90 72 78 86 Z" fill="url(#hair)"/>
-              <path d="M66 95 C58 110 58 130 72 148 C62 132 60 112 66 95Z" fill="#d3aef8"/>
-              <path d="M154 96 C162 112 161 132 148 150 C158 132 160 112 154 96Z" fill="#d3aef8"/>
-              <!-- eyes -->
-              <g class="eyes">
-                <ellipse cx="94" cy="102" rx="5.5" ry="7" fill="#3b2f5e"/>
-                <circle cx="96" cy="99" r="2.2" fill="#fff"/>
-                <ellipse cx="126" cy="102" rx="5.5" ry="7" fill="#3b2f5e"/>
-                <circle cx="128" cy="99" r="2.2" fill="#fff"/>
-              </g>
-              <!-- blush -->
-              <ellipse cx="82" cy="112" rx="7" ry="4" fill="#ff9ec9" opacity=".55"/>
-              <ellipse cx="138" cy="112" rx="7" ry="4" fill="#ff9ec9" opacity=".55"/>
-              <!-- mouth -->
-              <path d="M104 118 Q110 124 116 118" stroke="#8a5a6a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-              <!-- star accessory -->
-              <g transform="translate(150,52) rotate(10)">
-                <polygon points="0,-10 2.8,-3 10,-3 4.2,1.8 6.4,9 0,4.5 -6.4,9 -4.2,1.8 -10,-3 -2.8,-3" fill="#ffe28a"/>
-              </g>
-              <!-- book -->
-              <path d="M52 168 L108 160 L108 198 L52 206 Z" fill="#8ee6da"/>
-              <path d="M108 160 L164 168 L164 206 L108 198 Z" fill="#6fd8ca"/>
-              <path d="M108 160 L108 198" stroke="#eafffb" stroke-width="2"/>
-              <text x="110" y="186" font-size="16" text-anchor="middle" fill="#1f5f5a" font-family="Georgia,serif">PDF</text>
-            </svg>
-          </div>
-          <p class="muted" style="margin-top:0;">Upload a text-based PDF. ChatMuse will read it, index it, and answer only from what it finds.</p>
-
-          <div class="upload-box">
+        <div class="panel-body">
+          <div class="drop">
+            <div class="drop-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>
+            </div>
+            <div class="drop-title">Upload a PDF</div>
+            <div class="drop-sub">Select a text-based PDF to index and query.</div>
             <input id="pdf" type="file" accept="application/pdf,.pdf" />
-            <div style="height:12px"></div>
-            <button id="uploadBtn" class="btn" onclick="uploadPdf()">Upload &amp; Index PDF</button>
+            <button id="uploadBtn" class="btn" onclick="uploadPdf()">
+              <span class="btn-inner"><span class="spinner"></span><span id="uploadBtnText">Upload and index</span></span>
+            </button>
           </div>
 
           <div class="field">
             <label for="docid">Document ID</label>
             <div class="row">
-              <input id="docid" class="input" placeholder="Upload a PDF to get an ID" />
-              <button class="btn secondary" style="width:auto;white-space:nowrap" onclick="copyId()">Copy</button>
+              <input id="docid" class="input" placeholder="Document ID will appear here" />
+              <button class="btn secondary" onclick="copyId()">Copy</button>
             </div>
           </div>
 
           <div class="meta">
-            <div class="m"><div class="k">Pages</div><div class="v" id="metaPages">—</div></div>
-            <div class="m"><div class="k">Chunks</div><div class="v" id="metaChunks">—</div></div>
+            <div class="metric"><div class="k">Pages</div><div class="v" id="metaPages">—</div></div>
+            <div class="metric"><div class="k">Chunks</div><div class="v" id="metaChunks">—</div></div>
           </div>
 
-          <div id="uploadStatus" class="status">Ready when you are. ✨</div>
-
+          <div id="uploadStatus" class="status">Upload a document to begin.</div>
         </div>
-      </div>
+      </section>
 
-      <div class="card chat">
-        <div class="card-h">
-          <h2>Chat</h2>
-          <span class="chip" id="chatState">Ready</span>
+      <section class="panel main">
+        <div class="panel-head">
+          <h2>Conversation</h2>
+          <span class="badge neutral" id="chatState">Ready</span>
         </div>
         <div id="chatLog" class="chat-log">
-          <div class="welcome" id="welcome">
-            <h3>Welcome to ChatMuse</h3>
-            <p>Upload a PDF, then ask a question. I’ll answer from your document.</p>
+          <div class="empty" id="welcome">
+            <div class="empty-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Ask about your document</h3>
+            <p>Upload a PDF on the left, then ask a question. Answers are grounded in the document’s content.</p>
           </div>
         </div>
         <div class="composer">
-          <div class="row">
-            <textarea id="question" class="input" placeholder="Ask a question about your PDF... (e.g., What is the main conclusion?)"></textarea>
-            <button id="askBtn" class="btn send" onclick="ask()">Send ✨</button>
+          <div class="composer-row">
+            <textarea id="question" class="input" placeholder="Ask a question about the document..."></textarea>
+            <button id="askBtn" class="btn send" onclick="ask()">
+              <span class="btn-inner"><span class="spinner"></span><span id="askBtnText">Send</span></span>
+            </button>
           </div>
-          <div class="hint">Press <b>Ctrl/Cmd + Enter</b> to send.</div>
+          <div class="hint">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to send.</div>
         </div>
-      </div>
+      </section>
     </div>
 
-    <div class="footer"><a href="/docs" target="_blank">API docs</a></div>
+    <footer class="footer">
+      <span>ChatMuse</span>
+      <span>Document-grounded answers</span>
+    </footer>
   </div>
 
   <script>
@@ -283,6 +341,8 @@ def home():
     const questionEl = document.getElementById('question');
     const uploadStatus = document.getElementById('uploadStatus');
     const docBadge = document.getElementById('docBadge');
+    const topDot = document.getElementById('topDot');
+    const topStatus = document.getElementById('topStatus');
 
     function setStatus(msg, type) {
       uploadStatus.textContent = msg;
@@ -291,47 +351,68 @@ def home():
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
+    function setLoading(btnId, textId, isLoading, loadingText, normalText) {
+      const btn = document.getElementById(btnId);
+      const txt = document.getElementById(textId);
+      btn.disabled = isLoading;
+      btn.classList.toggle('loading', isLoading);
+      txt.textContent = isLoading ? loadingText : normalText;
+    }
     function addMessage(role, text, meta) {
       document.getElementById('welcome')?.classList.add('hidden');
       const wrap = document.createElement('div');
       wrap.className = 'msg ' + role;
       const avatar = document.createElement('div');
       avatar.className = 'avatar';
-      avatar.textContent = role === 'user' ? '🧑' : '✦';
+      avatar.textContent = role === 'user' ? 'You' : 'M';
       const bubble = document.createElement('div');
       bubble.className = 'bubble';
       bubble.innerHTML = escapeHtml(text);
-      if (meta) {
-        const sources = document.createElement('div');
-        sources.className = 'sources';
-        if (meta.supported === true) {
-          const c = document.createElement('span'); c.className='chip ok'; c.textContent='Verified by evidence'; sources.appendChild(c);
-        } else if (meta.supported === false) {
-          const c = document.createElement('span'); c.className='chip warn'; c.textContent='Not found / not supported'; sources.appendChild(c);
-        }
-        (meta.sources || []).slice(0,5).forEach(s => {
-          const c = document.createElement('span'); c.className='chip'; c.textContent = 'Page ' + s.page; sources.appendChild(c);
-        });
-        if (meta.verification && meta.verification.reason) {
-          const c = document.createElement('span'); c.className='chip'; c.title = meta.verification.reason; c.textContent = 'Verifier: ' + (meta.verification.supported ? 'supported' : 'rejected'); sources.appendChild(c);
-        }
-        if (sources.children.length) bubble.appendChild(sources);
-      }
+      if (meta) appendMeta(bubble, meta);
       wrap.appendChild(avatar);
       wrap.appendChild(bubble);
       chatLog.appendChild(wrap);
       chatLog.scrollTop = chatLog.scrollHeight;
       return bubble;
     }
+    function addTyping() {
+      document.getElementById('welcome')?.classList.add('hidden');
+      const wrap = document.createElement('div');
+      wrap.className = 'msg bot';
+      wrap.id = 'typingMsg';
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = 'M';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = '<div class="typing" aria-label="Loading"><span></span><span></span><span></span></div>';
+      wrap.appendChild(avatar);
+      wrap.appendChild(bubble);
+      chatLog.appendChild(wrap);
+      chatLog.scrollTop = chatLog.scrollHeight;
+      return bubble;
+    }
+    function appendMeta(bubble, meta) {
+      const sources = document.createElement('div');
+      sources.className = 'sources';
+      if (meta.supported === true) {
+        const c = document.createElement('span'); c.className='chip ok'; c.textContent='Evidence verified'; sources.appendChild(c);
+      } else if (meta.supported === false) {
+        const c = document.createElement('span'); c.className='chip warn'; c.textContent='Not supported by document'; sources.appendChild(c);
+      }
+      (meta.sources || []).slice(0,6).forEach(s => {
+        const c = document.createElement('span'); c.className='chip'; c.textContent = 'Page ' + s.page; sources.appendChild(c);
+      });
+      if (sources.children.length) bubble.appendChild(sources);
+    }
 
     async function uploadPdf() {
       const fileInput = document.getElementById('pdf');
-      const btn = document.getElementById('uploadBtn');
       if (!fileInput.files[0]) { setStatus('Please choose a PDF file first.', 'bad'); return; }
       const form = new FormData();
       form.append('file', fileInput.files[0]);
-      btn.disabled = true; btn.textContent = 'Uploading & indexing...';
-      setStatus('Reading your PDF and creating embeddings. This can take a moment on first run...', '');
+      setLoading('uploadBtn', 'uploadBtnText', true, 'Indexing document...', 'Upload and index');
+      setStatus('Reading and indexing your document. This may take a moment.', '');
       try {
         const res = await fetch('/upload', { method: 'POST', body: form });
         const data = await res.json().catch(() => ({}));
@@ -339,29 +420,32 @@ def home():
         document.getElementById('docid').value = data.document_id;
         document.getElementById('metaPages').textContent = data.pages;
         document.getElementById('metaChunks').textContent = data.chunks;
-        docBadge.textContent = 'Ready';
-        docBadge.className = 'chip ok';
-        setStatus('Indexed "' + data.filename + '"\\nDocument ID: ' + data.document_id + '\\nPages: ' + data.pages + ' | Chunks: ' + data.chunks, 'ok');
-        addMessage('bot', 'I\\'ve finished reading "' + data.filename + '". Ask me anything about it!');
+        docBadge.textContent = 'Indexed';
+        docBadge.className = 'badge ok';
+        topDot.classList.add('ready');
+        topStatus.textContent = data.filename;
+        setStatus('Document indexed successfully.\n' + data.filename + ' · ' + data.pages + ' pages · ' + data.chunks + ' chunks', 'ok');
+        addMessage('bot', 'Document ready. You can now ask questions about "' + data.filename + '".');
       } catch (err) {
         docBadge.textContent = 'Error';
-        docBadge.className = 'chip warn';
+        docBadge.className = 'badge warn';
+        topDot.classList.remove('ready');
+        topStatus.textContent = 'Upload failed';
         setStatus('Upload error: ' + err.message, 'bad');
       } finally {
-        btn.disabled = false; btn.textContent = 'Upload & Index PDF';
+        setLoading('uploadBtn', 'uploadBtnText', false, 'Indexing document...', 'Upload and index');
       }
     }
 
     async function ask() {
       const docId = document.getElementById('docid').value.trim();
       const question = questionEl.value.trim();
-      const btn = document.getElementById('askBtn');
-      if (!docId) { setStatus('Upload a PDF first (or paste a document ID).', 'bad'); return; }
+      if (!docId) { setStatus('Upload a PDF first, or paste a document ID.', 'bad'); return; }
       if (!question) { questionEl.focus(); return; }
       addMessage('user', question);
       questionEl.value = '';
-      btn.disabled = true; btn.textContent = 'Thinking...';
-      const pending = addMessage('bot', 'Muse is reading the relevant pages...');
+      setLoading('askBtn', 'askBtnText', true, 'Thinking...', 'Send');
+      const pending = addTyping();
       try {
         const res = await fetch('/ask', {
           method: 'POST',
@@ -371,22 +455,12 @@ def home():
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.detail || ('Request failed (' + res.status + ')'));
         pending.innerHTML = escapeHtml(data.answer || 'No answer returned.');
-        // add meta chips
-        const meta = {supported: data.supported, sources: data.sources, verification: data.verification};
-        const sources = document.createElement('div');
-        sources.className = 'sources';
-        const v = document.createElement('span');
-        v.className = 'chip ' + (data.supported ? 'ok' : 'warn');
-        v.textContent = data.supported ? 'Verified by evidence' : 'Not found / not supported';
-        sources.appendChild(v);
-        (data.sources || []).slice(0,6).forEach(s => {
-          const c = document.createElement('span'); c.className='chip'; c.textContent = 'Page ' + s.page; sources.appendChild(c);
-        });
-        if (sources.children.length) pending.appendChild(sources);
+        appendMeta(pending, {supported: data.supported, sources: data.sources, verification: data.verification});
       } catch (err) {
         pending.innerHTML = escapeHtml('Something went wrong: ' + err.message);
       } finally {
-        btn.disabled = false; btn.textContent = 'Send ✨';
+        pending.parentElement && (pending.parentElement.id = '');
+        setLoading('askBtn', 'askBtnText', false, 'Thinking...', 'Send');
         chatLog.scrollTop = chatLog.scrollHeight;
       }
     }
@@ -395,7 +469,7 @@ def home():
       const id = document.getElementById('docid').value.trim();
       if (!id) return;
       navigator.clipboard?.writeText(id);
-      setStatus('Document ID copied to clipboard.', 'ok');
+      setStatus('Document ID copied.', 'ok');
     }
 
     questionEl.addEventListener('keydown', (e) => {
@@ -404,7 +478,6 @@ def home():
   </script>
 </body>
 </html>"""
-
 
 @app.get("/health")
 def health():
