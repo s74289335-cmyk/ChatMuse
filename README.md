@@ -199,10 +199,6 @@ docker run --rm -p 8080:8080 -e GROQ_API_KEY=your_key document-ai-chatbot
 # open http://localhost:8080
 ```
 
-## Optional: Deploy to Render
-
-The included `render.yaml` supports a Render Blueprint deploy (with a persistent disk). Set `GROQ_API_KEY` in the Render service environment.
-
 ## Run tests
 
 ```bash
@@ -218,6 +214,3 @@ Note: the test suite imports project dependencies (FastAPI/pydantic/PyMuPDF). Ru
 - Retrieval threshold/chunking parameters should be tuned on an evaluation set for your domain.
 - No authentication/multi-tenant isolation (demo scope).
 
-## License
-
-Add a license before publishing publicly.
