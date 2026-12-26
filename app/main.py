@@ -55,7 +55,7 @@ def _save_documents() -> None:
 DOCUMENTS: dict[str, dict] = _load_documents()
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 def home():
     return HTMLResponse("""<!doctype html>
 <html lang="en">
@@ -661,7 +661,7 @@ def home():
 </body>
 </html>""", headers={"Cache-Control": "no-store"})
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health():
     return {"status": "ok", "app": settings.app_name, "llm_configured": bool(settings.groq_api_key)}
 
