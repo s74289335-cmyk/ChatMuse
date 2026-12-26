@@ -110,6 +110,21 @@ def home():
     .panel-head{padding:20px 22px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:12px;}
     .panel-head h2{margin:0; font-size:14px; font-weight:600; letter-spacing:.01em; color:#f3f6ff;}
     .panel-body{padding:22px;}
+    /* ChatMuse character */
+    .muse-card{
+      display:flex; align-items:center; gap:14px; padding:16px; margin-bottom:18px;
+      border-radius:16px; background:linear-gradient(180deg, rgba(124,140,255,.10), rgba(255,255,255,.02));
+      border:1px solid rgba(124,140,255,.16);
+    }
+    .muse-avatar{position:relative; width:72px; height:72px; flex:0 0 auto;}
+    .muse-avatar svg{width:72px; height:72px; display:block; filter:drop-shadow(0 8px 18px rgba(124,140,255,.25)); animation:museFloat 4.5s ease-in-out infinite;}
+    @keyframes museFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    .muse-status{
+      position:absolute; right:4px; bottom:6px; width:12px; height:12px; border-radius:50%;
+      background:var(--ok); border:2px solid #161d2f; box-shadow:0 0 0 4px rgba(74,222,154,.12);
+    }
+    .muse-name{font-size:15px; font-weight:650; color:#f4f7ff; letter-spacing:-.01em;}
+    .muse-role{margin-top:4px; font-size:12px; color:var(--muted);}
 
     .badge{
       display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px;
@@ -201,6 +216,12 @@ def home():
       font-size:12px; font-weight:700; border:1px solid var(--line); background:rgba(255,255,255,.05); color:var(--muted-2);
     }
     .msg.bot .avatar{background:linear-gradient(135deg, rgba(124,140,255,.35), rgba(155,123,255,.35)); color:#e9ecff; border-color:rgba(124,140,255,.25);}
+    .chat-title-wrap{display:flex; align-items:center; gap:12px;}
+    .chat-title-avatar{
+      width:34px; height:34px; border-radius:12px; display:grid; place-items:center; font-size:11px; font-weight:700;
+      color:#eef1ff; background:linear-gradient(135deg, rgba(124,140,255,.5), rgba(155,123,255,.5)); border:1px solid rgba(124,140,255,.25);
+    }
+    .chat-sub{margin-top:3px; font-size:11px; color:var(--muted);}
     .msg.user .avatar{background:rgba(255,255,255,.08); color:#eef2ff;}
     .bubble{
       padding:14px 16px; border-radius:16px; line-height:1.75; font-size:14px; border:1px solid var(--line);
@@ -224,6 +245,7 @@ def home():
 
     /* typing indicator */
     .typing{display:inline-flex; align-items:center; gap:5px; padding:4px 2px;}
+    .typing-label{font-size:11px; color:var(--muted); margin-bottom:8px;}
     .typing span{width:7px; height:7px; border-radius:50%; background:#9aa6d1; animation:bounce 1.2s infinite ease-in-out;}
     .typing span:nth-child(2){animation-delay:.16s}
     .typing span:nth-child(3){animation-delay:.32s}
@@ -275,6 +297,35 @@ def home():
           <span id="docBadge" class="badge warn">No document</span>
         </div>
         <div class="panel-body">
+          <div class="muse-card">
+            <div class="muse-avatar" aria-hidden="true">
+              <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img">
+                <defs>
+                  <linearGradient id="mHair" x1="0" x2="1"><stop offset="0%" stop-color="#9aa8ff"/><stop offset="100%" stop-color="#c7a6ff"/></linearGradient>
+                  <linearGradient id="mSuit" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#5f74e8"/><stop offset="100%" stop-color="#4a57b8"/></linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="54" fill="rgba(124,140,255,.10)" stroke="rgba(124,140,255,.22)"/>
+                <path d="M34 56 C30 34 44 18 60 17 C78 16 92 34 88 58 C90 74 82 88 70 92 L50 92 C38 88 31 74 34 56Z" fill="url(#mHair)"/>
+                <path d="M46 88 L74 88 L84 112 L36 112 Z" fill="url(#mSuit)"/>
+                <rect x="55" y="76" width="10" height="12" rx="4" fill="#f2d7c9"/>
+                <ellipse cx="60" cy="58" rx="23" ry="24" fill="#fde9dd"/>
+                <path d="M38 54 C38 36 48 27 60 26 C74 25 83 38 82 55 C76 48 69 46 62 50 C55 44 46 45 40 52 Z" fill="url(#mHair)"/>
+                <ellipse cx="52" cy="61" rx="2.8" ry="3.4" fill="#33406a"/><circle cx="53.2" cy="59.6" r="1.1" fill="#fff"/>
+                <ellipse cx="68" cy="61" rx="2.8" ry="3.4" fill="#33406a"/><circle cx="69.2" cy="59.6" r="1.1" fill="#fff"/>
+                <path d="M55 70 Q60 73 65 70" stroke="#8a6a78" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                <circle cx="46" cy="67" r="3.2" fill="#f4a6b8" opacity=".45"/>
+                <circle cx="74" cy="67" r="3.2" fill="#f4a6b8" opacity=".45"/>
+                <rect x="44" y="84" width="32" height="20" rx="4" fill="#eef2ff" opacity=".95"/>
+                <path d="M60 84 L60 104" stroke="#c7d2fe" stroke-width="1.2"/>
+              </svg>
+              <span class="muse-status"></span>
+            </div>
+            <div class="muse-meta">
+              <div class="muse-name">ChatMuse</div>
+              <div class="muse-role">Your document assistant</div>
+            </div>
+          </div>
+
           <div class="drop">
             <div class="drop-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>
@@ -306,7 +357,13 @@ def home():
 
       <section class="panel main">
         <div class="panel-head">
-          <h2>Conversation</h2>
+          <div class="chat-title-wrap">
+            <div class="chat-title-avatar">CM</div>
+            <div>
+              <h2>ChatMuse</h2>
+              <div class="chat-sub">Online · Ready to help</div>
+            </div>
+          </div>
           <span class="badge neutral" id="chatState">Ready</span>
         </div>
         <div id="chatLog" class="chat-log">
@@ -364,7 +421,7 @@ def home():
       wrap.className = 'msg ' + role;
       const avatar = document.createElement('div');
       avatar.className = 'avatar';
-      avatar.textContent = role === 'user' ? 'You' : 'M';
+      avatar.textContent = role === 'user' ? 'You' : 'CM';
       const bubble = document.createElement('div');
       bubble.className = 'bubble';
       bubble.innerHTML = escapeHtml(text);
@@ -382,10 +439,10 @@ def home():
       wrap.id = 'typingMsg';
       const avatar = document.createElement('div');
       avatar.className = 'avatar';
-      avatar.textContent = 'M';
+      avatar.textContent = 'CM';
       const bubble = document.createElement('div');
       bubble.className = 'bubble';
-      bubble.innerHTML = '<div class="typing" aria-label="Loading"><span></span><span></span><span></span></div>';
+      bubble.innerHTML = '<div class="typing-label">ChatMuse is thinking</div><div class="typing" aria-label="Loading"><span></span><span></span><span></span></div>';
       wrap.appendChild(avatar);
       wrap.appendChild(bubble);
       chatLog.appendChild(wrap);
@@ -424,7 +481,7 @@ def home():
         docBadge.className = 'badge ok';
         topDot.classList.add('ready');
         topStatus.textContent = data.filename;
-        setStatus('Document indexed successfully.\n' + data.filename + ' · ' + data.pages + ' pages · ' + data.chunks + ' chunks', 'ok');
+        setStatus('Document indexed successfully.\\n' + data.filename + ' · ' + data.pages + ' pages · ' + data.chunks + ' chunks', 'ok');
         addMessage('bot', 'Document ready. You can now ask questions about "' + data.filename + '".');
       } catch (err) {
         docBadge.textContent = 'Error';
