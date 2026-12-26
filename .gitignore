@@ -6,6 +6,7 @@ __pycache__/
 .DS_Store
 data/uploads/*
 data/chroma/*
+data/documents.json
 !.gitkeep
 
 .wrangler/
