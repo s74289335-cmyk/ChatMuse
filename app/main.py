@@ -15,7 +15,7 @@ from app.config import settings
 from app.schemas import AskRequest, AskResponse, UploadResponse
 from app.services.chunker import chunk_pages
 from app.services.embedding import embed_query, embed_texts
-from app.services.llm import NOT_FOUND, generate_answer, verify_answer
+from app.services.llm import NOT_FOUND, generate_answer, select_chunks, verify_answer
 from app.services.pdf_extractor import extract_pdf
 from app.vectorstore import add_chunks, delete_document, search_chunks
 
@@ -487,6 +487,14 @@ def ask_question(payload: AskRequest):
     if not chunks:
         return AskResponse(answer=NOT_FOUND, supported=False, sources=[])
     try:
+        chunks = select_chunks(payload.question, chunks, limit=settings.selected_chunk_limit)
+        if not chunks:
+            return AskResponse(
+                answer=NOT_FOUND,
+                supported=False,
+                verification={"supported": True, "reason": "No retrieved excerpt contains the requested information."},
+                sources=[],
+            )
         draft = generate_answer(payload.question, chunks)
         if not draft or NOT_FOUND in draft:
             return AskResponse(

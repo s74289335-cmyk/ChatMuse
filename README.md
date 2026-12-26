@@ -9,18 +9,18 @@
 - Accepts a PDF document (`POST /upload`).
 - Extracts text with page metadata (PyMuPDF).
 - Splits text into overlapping word chunks.
-- Generates 384-dimensional embeddings locally — by default with a deterministic offline hashed embedder (no model download / internet required); optionally switch to `sentence-transformers/all-MiniLM-L6-v2` via `EMBEDDING_BACKEND=sentence-transformers`.
+- Generates 384-dimensional embeddings locally with the bundled `all-MiniLM-L6-v2` sentence-transformer (`models/`, no internet needed), with an automatic deterministic hashed fallback if the model files are absent.
 - Stores chunk vectors in a persistent ChromaDB collection (per document).
-- Retrieves the most relevant chunks for a question.
+- Retrieves candidate chunks for a question and selects the most relevant passages with a lightweight LLM pass.
 - Generates an answer using Groq (qwen3.8-27b), constrained to retrieved document evidence.
-- **Bonus (second AI agent):** runs an independent evidence-verification pass that checks whether the draft answer is supported by the retrieved chunks. Unsupported drafts are rejected.
+- **Bonus (second AI agent):** runs an independent evidence-verification pass that checks whether the draft answer is supported by the retrieved excerpts. Unsupported drafts are rejected.
 - Returns exactly `Information not found in the document.` when relevant/supporting evidence is unavailable.
 - Exposes the functionality through FastAPI, with an anime-styled web UI at `/` and a live UI preview in `docs/chatmuse-preview.svg`.
 
 ## Architecture
 
 `PDF -> text extraction -> chunking -> embeddings -> ChromaDB`  
-`Question -> query embedding -> similarity retrieval -> answer agent -> verification agent -> response/abstention`
+`Question -> query embedding -> similarity retrieval -> passage selector -> answer agent -> verification agent -> response/abstention`
 
 ## Project structure
 
@@ -33,7 +33,7 @@ app/
   services/
     pdf_extractor.py      # PDF text extraction
     chunker.py            # word-window chunking with overlap
-    embedding.py          # offline hashed embeddings (or sentence-transformers)
+    embedding.py          # offline MiniLM embeddings (hashed fallback)
     llm.py                # answer generator + evidence verifier (bonus agent)
 tests/
 Dockerfile                # container image (Cloudflare/any container platform)
@@ -148,8 +148,8 @@ See `.env.example`:
 
 - `GROQ_API_KEY` (required for answering)
 - `GROQ_MODEL` (default: `qwen/qwen3.8-27b`)
-- `EMBEDDING_BACKEND` (`hashed` default, offline; or `sentence-transformers`)
-- `EMBEDDING_MODEL` (used only when `EMBEDDING_BACKEND=sentence-transformers`)
+- `EMBEDDING_BACKEND` (`auto` = bundled offline MiniLM with hashed fallback; `hashed` = deterministic hashed embeddings only)
+- `LOCAL_MODEL_DIR` (path to the bundled MiniLM model, default `./models/all-MiniLM-L6-v2`)
 - `CHROMA_PATH` / `UPLOAD_DIR` (storage paths)
 - `CHUNK_SIZE_WORDS`, `CHUNK_OVERLAP_WORDS`, `TOP_K`, `MAX_COSINE_DISTANCE` (retrieval tuning)
 
@@ -186,7 +186,7 @@ Then open `https://<your-deployment>/docs` to upload a PDF and ask questions.
 
 ### Notes for Cloudflare/container deployment
 
-- Default hashed embeddings need no model download, so deployments stay small and start instantly. To use sentence-transformers, build with `--build-arg EMBEDDING_BACKEND=sentence-transformers`.
+- The bundled fp16 MiniLM model runs fully offline (no Hugging Face download at build or startup). Set `EMBEDDING_BACKEND=hashed` for a smaller image with deterministic hashed embeddings.
 - Container filesystem storage is ephemeral unless you attach persistent storage. For production, use durable storage for uploads/Chroma metadata (or an external vector DB/object store).
 - The in-memory document registry (`DOCUMENTS` dict) resets on restart; use a persistent metadata DB for production.
 - For real production use: add auth, per-user isolation, rate limiting, file scanning, logging/monitoring, and tighter error handling.

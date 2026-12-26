@@ -20,7 +20,7 @@ def _call(prompt: str, json_mode: bool = False) -> str:
         "model": settings.groq_model,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.0,
-        "max_completion_tokens": 1500,
+        "max_completion_tokens": 400 if json_mode else 1100,
     }
     if json_mode:
         kwargs["response_format"] = {"type": "json_object"}
@@ -44,6 +44,31 @@ def _context(chunks: list[dict]) -> str:
     return "\n\n".join(
         f"[Page {c['page']} | Chunk {c['id']}]\n{c['text']}" for c in chunks
     )
+
+
+def select_chunks(question: str, chunks: list[dict], limit: int = 6) -> list[dict]:
+    """Second-stage passage selector: pick the excerpts actually relevant to the question."""
+    catalog = "\n\n".join(
+        f"[{c['id']}] Page {c['page']}: {c['text'][:600]}" for c in chunks
+    )
+    prompt = f"""
+You select which document excerpts are needed to answer a question.
+Return ONLY valid JSON: {{"chunk_ids": ["id1", "id2", ...]}} with at most {limit} IDs.
+Choose excerpts that directly contain the requested facts, including tables or lists
+whose heading may appear partway through the excerpt. Return an empty list if none do.
+
+QUESTION: {question}
+
+EXCERPTS:
+{catalog}
+"""
+    try:
+        data = json.loads(_call(prompt, json_mode=True) or "{}")
+        ids = set(data.get("chunk_ids", []))
+        selected = [c for c in chunks if c["id"] in ids][:limit]
+        return selected
+    except (ValueError, TypeError):
+        return chunks[:limit]
 
 
 def generate_answer(question: str, chunks: list[dict]) -> str:
