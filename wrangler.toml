@@ -1,0 +1,17 @@
+name = "chatmuse"
+compatibility_date = "2026-03-01"
+
+# Cloudflare Containers configuration.
+# Deploy with: npx wrangler@latest deploy
+# Requires a Cloudflare account with Containers enabled.
+[[containers]]
+name = "chatmuse"
+image = "./Dockerfile"
+instance_type = "basic"
+
+[containers.ports]
+http = 8080
+
+# Environment variables/secrets:
+# Set the Groq key as a secret before deploying:
+#   npx wrangler@latest secret put GROQ_API_KEY
