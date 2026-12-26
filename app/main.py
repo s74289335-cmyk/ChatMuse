@@ -578,9 +578,9 @@ def home():
       const sources = document.createElement('div');
       sources.className = 'sources';
       if (meta.supported === true) {
-        const c = document.createElement('span'); c.className='chip ok'; c.textContent='Evidence verified'; sources.appendChild(c);
+        const c = document.createElement('span'); c.className='chip ok'; c.textContent='Verified by evidence agent'; sources.appendChild(c);
       } else if (meta.supported === false) {
-        const c = document.createElement('span'); c.className='chip warn'; c.textContent='Not supported by document'; sources.appendChild(c);
+        const c = document.createElement('span'); c.className='chip warn'; c.textContent='Rejected by evidence agent'; sources.appendChild(c);
       }
       (meta.sources || []).slice(0,6).forEach(s => {
         const c = document.createElement('span'); c.className='chip'; c.textContent = 'Page ' + s.page; sources.appendChild(c);
