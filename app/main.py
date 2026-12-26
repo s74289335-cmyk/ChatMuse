@@ -169,16 +169,14 @@ def home():
         <div class="logo">✦</div>
         <div>
           <h1><span>ChatMuse</span></h1>
-          <div class="tag">Your anime-inspired PDF companion — ask questions grounded in your document.</div>
         </div>
       </div>
-      <div class="pill">Powered by <b>RAG + Groq</b> · evidence-verified answers</div>
     </div>
 
     <div class="grid">
       <div class="card">
         <div class="card-h">
-          <h2>📄 Your Document</h2>
+          <h2>Document</h2>
           <span id="docBadge" class="chip warn">No document</span>
         </div>
         <div class="card-b">
@@ -252,19 +250,19 @@ def home():
           </div>
 
           <div id="uploadStatus" class="status">Ready when you are. ✨</div>
-          <div class="mini">Tip: first upload may take a moment while the embedding model loads.</div>
+
         </div>
       </div>
 
       <div class="card chat">
         <div class="card-h">
-          <h2>💬 Chat with ChatMuse</h2>
-          <span class="chip" id="chatState">Grounded mode</span>
+          <h2>Chat</h2>
+          <span class="chip" id="chatState">Ready</span>
         </div>
         <div id="chatLog" class="chat-log">
           <div class="welcome" id="welcome">
-            <h3>Hi, I'm Muse! 🌙</h3>
-            <p>Upload a PDF on the left, then ask me anything about it. If the answer isn't in the document, I'll honestly tell you: <i>"Information not found in the document."</i></p>
+            <h3>Welcome to ChatMuse</h3>
+            <p>Upload a PDF, then ask a question. I’ll answer from your document.</p>
           </div>
         </div>
         <div class="composer">
@@ -272,12 +270,12 @@ def home():
             <textarea id="question" class="input" placeholder="Ask a question about your PDF... (e.g., What is the main conclusion?)"></textarea>
             <button id="askBtn" class="btn send" onclick="ask()">Send ✨</button>
           </div>
-          <div class="hint">Answers are verified against retrieved document evidence. Press <b>Ctrl/Cmd + Enter</b> to send.</div>
+          <div class="hint">Press <b>Ctrl/Cmd + Enter</b> to send.</div>
         </div>
       </div>
     </div>
 
-    <div class="footer">ChatMuse · Built with FastAPI, ChromaDB, Sentence Transformers &amp; Groq · <a href="/docs" target="_blank">API docs</a></div>
+    <div class="footer"><a href="/docs" target="_blank">API docs</a></div>
   </div>
 
   <script>
