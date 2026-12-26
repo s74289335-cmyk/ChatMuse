@@ -181,7 +181,6 @@ def home():
     }
     .muse-meta{position:relative; z-index:1;}
     .muse-name{font-size:16px; font-weight:680; color:#fafafa; letter-spacing:.01em;}
-    .muse-name small{display:block; margin-top:2px; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); font-weight:600;}
     .muse-role{margin-top:7px; font-size:12px; color:var(--muted-2);}
 
     .badge{
@@ -420,7 +419,7 @@ def home():
               <span class="muse-status"></span>
             </div>
             <div class="muse-meta">
-              <div class="muse-name">ChatMuse<small>Anime document companion</small></div>
+              <div class="muse-name">ChatMuse</div>
               <div class="muse-role">Grounded answers, verified against your PDF.</div>
             </div>
           </div>

@@ -109,9 +109,8 @@
   <text x="380" y="180" font-size="64" fill="#ffffff" fill-opacity=".045" text-anchor="end">✦</text>
   <use href="#muse-char" transform="translate(70,162) scale(0.58)"/>
   <circle cx="156" cy="258" r="5" fill="#fafafa" stroke="#080808" stroke-width="2"/>
-  <text x="182" y="202" font-size="16" font-weight="680" fill="#fafafa">ChatMuse</text>
-  <text x="182" y="217" font-size="9" font-weight="600" fill="#8b8b93" letter-spacing="1.8">ANIME DOCUMENT COMPANION</text>
-  <text x="182" y="240" font-size="11.5" fill="#ccccd2">Grounded answers, verified</text>
+  <text x="182" y="210" font-size="16" font-weight="680" fill="#fafafa">ChatMuse</text>
+  <text x="182" y="238" font-size="11.5" fill="#ccccd2">Grounded answers, verified</text>
   <text x="182" y="256" font-size="11.5" fill="#ccccd2">against your PDF.</text>
 
   <!-- Upload box -->
