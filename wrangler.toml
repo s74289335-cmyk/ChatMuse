@@ -1,17 +1,23 @@
 name = "chatmuse"
-compatibility_date = "2026-03-01"
+main = "worker/index.js"
+compatibility_date = "2026-12-26"
 
-# Cloudflare Containers configuration.
-# Deploy with: npx wrangler@latest deploy
-# Requires a Cloudflare account with Containers enabled.
+# Cloudflare Containers: the Worker routes all requests to a single container
+# running the FastAPI ChatMuse app. Deploy with: npx wrangler@latest deploy
 [[containers]]
-name = "chatmuse"
-image = "./Dockerfile"
-instance_type = "basic"
+class_name = "ChatMuseContainer"
+scheduling_policy = "durable_object"
 
-[containers.ports]
-http = 8080
+[containers.images.base]
+dockerfile = "./Dockerfile"
 
-# Environment variables/secrets:
+[[durable_objects.bindings]]
+name = "CHATMUSE_CONTAINER"
+class_name = "ChatMuseContainer"
+
+[exports.ChatMuseContainer]
+type = "durable-object"
+storage = "sqlite"
+
 # Set the Groq key as a secret before deploying:
 #   npx wrangler@latest secret put GROQ_API_KEY
