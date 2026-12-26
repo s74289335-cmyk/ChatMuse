@@ -15,7 +15,7 @@
 - Generates an answer using Groq (qwen3.8-27b), constrained to retrieved document evidence.
 - **Bonus (second AI agent):** runs an independent evidence-verification pass that checks whether the draft answer is supported by the retrieved excerpts. Unsupported drafts are rejected.
 - Returns exactly `Information not found in the document.` when relevant/supporting evidence is unavailable.
-- Exposes the functionality through FastAPI, with an anime-styled web UI at `/` and a live UI preview in `docs/chatmuse-preview.svg`.
+- Exposes the functionality through FastAPI, with a black anime-themed web UI at `/` and a live UI preview in `docs/chatmuse-preview.svg`.
 
 ## Architecture
 

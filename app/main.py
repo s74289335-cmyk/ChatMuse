@@ -66,12 +66,12 @@ def home():
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' x='6' font-size='48'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
   <style>
     :root{
-      --bg:#050505; --line:rgba(255,255,255,.09); --line-strong:rgba(255,255,255,.20);
-      --text:#f5f5f6; --muted:#8c8c94; --muted-2:#c9c9d0;
-      --ok:#e4e4e7; --ok-soft:rgba(255,255,255,.08);
-      --warn:#a1a1aa; --warn-soft:rgba(255,255,255,.05);
-      --bad:#f4f4f5; --bad-soft:rgba(255,255,255,.10);
-      --shadow:0 24px 80px rgba(0,0,0,.65);
+      --bg:#000000; --surface:#0a0a0b; --surface-2:#111113;
+      --line:rgba(255,255,255,.10); --line-strong:rgba(255,255,255,.24);
+      --text:#f6f6f7; --muted:#8b8b93; --muted-2:#ccccd2;
+      --ok:#f4f4f5; --ok-soft:rgba(255,255,255,.08);
+      --warn:#a1a1aa; --warn-soft:rgba(255,255,255,.045);
+      --shadow:0 28px 90px rgba(0,0,0,.85);
       --radius:20px;
     }
     *{box-sizing:border-box}
@@ -81,32 +81,49 @@ def home():
       font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
       background:var(--bg); overflow-x:hidden;
     }
-    /* ambient monochrome background */
+    /* monochrome anime atmosphere */
     .ambient{position:fixed; inset:0; z-index:-2; overflow:hidden; pointer-events:none; background:
-      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(255,255,255,.06), transparent 60%),
-      radial-gradient(ellipse 700px 420px at 85% 10%, rgba(255,255,255,.04), transparent 60%),
-      linear-gradient(180deg,#030303 0%, #0a0a0a 100%);}
-    .orb{position:absolute; border-radius:50%; opacity:.5; animation:floatOrb 18s ease-in-out infinite;}
-    .orb.a{width:420px;height:420px;left:-80px;top:120px;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.09), rgba(255,255,255,0) 70%); animation-duration:22s;}
-    .orb.b{width:340px;height:340px;right:-60px;top:40px;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.07), rgba(255,255,255,0) 70%); animation-duration:18s; animation-delay:-6s;}
-    .gridlines{position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px); background-size:56px 56px; mask-image:radial-gradient(ellipse 70% 70% at 50% 20%, #000 30%, transparent 100%);}
-    @keyframes floatOrb{0%,100%{transform:translate3d(0,0,0) scale(1)}33%{transform:translate3d(30px,-20px,0) scale(1.03)}66%{transform:translate3d(-20px,24px,0) scale(.98)}}
+      radial-gradient(ellipse 900px 520px at 14% -12%, rgba(255,255,255,.075), transparent 60%),
+      radial-gradient(ellipse 760px 460px at 88% 8%, rgba(255,255,255,.045), transparent 60%),
+      linear-gradient(180deg,#020202 0%, #080809 100%);}
+    .orb{position:absolute; border-radius:50%; animation:floatOrb 20s ease-in-out infinite;}
+    .orb.a{width:460px;height:460px;left:-100px;top:100px;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.08), rgba(255,255,255,0) 70%);}
+    .orb.b{width:360px;height:360px;right:-80px;top:30px;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.06), rgba(255,255,255,0) 70%); animation-duration:17s; animation-delay:-7s;}
+    .gridlines{position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px); background-size:56px 56px; mask-image:radial-gradient(ellipse 72% 72% at 50% 18%, #000 28%, transparent 100%);}
+    .sparkles{position:absolute; inset:0;}
+    .sparkles i{
+      position:absolute; color:rgba(255,255,255,.55); font-style:normal; font-size:14px; line-height:1;
+      animation:twinkle 5.5s ease-in-out infinite, drift 14s ease-in-out infinite;
+    }
+    .sparkles i:nth-child(1){left:8%; top:18%; font-size:16px; animation-delay:-1s}
+    .sparkles i:nth-child(2){left:24%; top:9%; font-size:10px; animation-delay:-3.2s}
+    .sparkles i:nth-child(3){left:46%; top:14%; font-size:13px; animation-delay:-2s}
+    .sparkles i:nth-child(4){left:72%; top:8%; font-size:11px; animation-delay:-4.4s}
+    .sparkles i:nth-child(5){left:91%; top:22%; font-size:16px; animation-delay:-.5s}
+    .sparkles i:nth-child(6){left:6%; top:72%; font-size:11px; animation-delay:-2.8s}
+    .sparkles i:nth-child(7){left:94%; top:68%; font-size:12px; animation-delay:-3.6s}
+    .sparkles i:nth-child(8){left:54%; top:86%; font-size:9px; animation-delay:-1.7s}
+    @keyframes twinkle{0%,100%{opacity:.12; transform:scale(.8) rotate(0deg)}50%{opacity:.85; transform:scale(1.15) rotate(25deg)}}
+    @keyframes drift{0%,100%{translate:0 0}50%{translate:8px -14px}}
+    @keyframes floatOrb{0%,100%{transform:translate3d(0,0,0) scale(1)}33%{transform:translate3d(28px,-18px,0) scale(1.04)}66%{transform:translate3d(-18px,22px,0) scale(.97)}}
 
     .app{max-width:1320px; margin:0 auto; padding:32px 24px 28px; min-height:100vh; display:flex; flex-direction:column;}
     /* header */
     .header{display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:28px; animation:fadeDown .7s ease both;}
     .brand{display:flex; align-items:center; gap:14px;}
     .mark{
-      width:44px; height:44px; border-radius:14px; display:grid; place-items:center;
-      background:linear-gradient(135deg, #262626, #050505);
-      border:1px solid rgba(255,255,255,.22);
-      box-shadow:0 8px 28px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14);
-      color:#fff; font-size:20px; position:relative; overflow:hidden;
+      width:46px; height:46px; border-radius:14px; display:grid; place-items:center;
+      background:linear-gradient(135deg, #2a2a2d, #050505);
+      border:1px solid rgba(255,255,255,.26);
+      box-shadow:0 8px 30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.18);
+      color:#fff; font-size:21px; position:relative; overflow:hidden;
     }
-    .mark::after{content:""; position:absolute; inset:-40%; background:linear-gradient(115deg, transparent 35%, rgba(255,255,255,.22) 50%, transparent 65%); transform:translateX(-120%); animation:sheen 5s ease-in-out infinite;}
-    @keyframes sheen{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-    .brand h1{margin:0; font-size:24px; font-weight:650; letter-spacing:-.02em; color:#fafafa;}
-    .brand p{margin:3px 0 0; font-size:13px; color:var(--muted); letter-spacing:.01em;}
+    .mark::after{content:""; position:absolute; inset:-40%; background:linear-gradient(115deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%); transform:translateX(-120%); animation:sheen 5.5s ease-in-out infinite;}
+    @keyframes sheen{0%,68%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+    .brand h1{margin:0; font-size:25px; font-weight:680; letter-spacing:.01em; color:#fafafa;}
+    .brand h1::after{content:""; display:block; width:52px; height:2px; margin-top:7px; border-radius:2px; background:linear-gradient(90deg,#fff,rgba(255,255,255,0)); animation:lineGrow 1.2s ease .35s both;}
+    @keyframes lineGrow{from{width:0}to{width:52px}}
+    .brand p{margin:3px 0 0; font-size:12px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase;}
     .header-right{display:flex; align-items:center; gap:10px;}
     .status-pill{
       display:inline-flex; align-items:center; gap:8px; padding:9px 14px; border-radius:999px;
@@ -114,59 +131,76 @@ def home():
       backdrop-filter:blur(10px);
     }
     .dot{width:7px; height:7px; border-radius:50%; background:var(--warn); box-shadow:0 0 0 4px rgba(255,255,255,.06); transition:all .3s ease;}
-    .dot.ready{background:#fff; box-shadow:0 0 0 4px rgba(255,255,255,.14);}
+    .dot.ready{background:#fff; box-shadow:0 0 0 4px rgba(255,255,255,.16);}
 
     /* layout */
     .workspace{display:grid; grid-template-columns:380px minmax(0,1fr); gap:22px; flex:1; min-height:0;}
     @media (max-width: 1040px){.workspace{grid-template-columns:1fr;}}
 
     .panel{
-      background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+      position:relative;
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.012));
       border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
       backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
       animation:fadeUp .7s ease both;
     }
+    /* manga-frame corner accents */
+    .panel::before,.panel::after{content:""; position:absolute; width:18px; height:18px; pointer-events:none; opacity:.55;}
+    .panel::before{top:10px; left:10px; border-top:1px solid rgba(255,255,255,.45); border-left:1px solid rgba(255,255,255,.45); border-top-left-radius:6px;}
+    .panel::after{bottom:10px; right:10px; border-bottom:1px solid rgba(255,255,255,.45); border-right:1px solid rgba(255,255,255,.45); border-bottom-right-radius:6px;}
     .panel.side{animation-delay:.05s;}
     .panel.main{animation-delay:.12s; display:flex; flex-direction:column; min-height:720px;}
     @keyframes fadeUp{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:translateY(0)}}
     @keyframes fadeDown{from{opacity:0; transform:translateY(-10px)}to{opacity:1; transform:translateY(0)}}
 
     .panel-head{padding:20px 22px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:12px;}
-    .panel-head h2{margin:0; font-size:14px; font-weight:600; letter-spacing:.01em; color:#f4f4f5;}
+    .panel-head h2{margin:0; font-size:14px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:#f4f4f5;}
     .panel-body{padding:22px;}
-    /* ChatMuse character */
+    /* ChatMuse anime character */
     .muse-card{
+      position:relative; overflow:hidden;
       display:flex; align-items:center; gap:14px; padding:16px; margin-bottom:18px;
-      border-radius:16px; background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
-      border:1px solid rgba(255,255,255,.12);
+      border-radius:16px; background:linear-gradient(135deg, rgba(255,255,255,.075), rgba(0,0,0,.65) 65%);
+      border:1px solid rgba(255,255,255,.16); box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
     }
-    .muse-avatar{position:relative; width:72px; height:72px; flex:0 0 auto;}
-    .muse-avatar svg{width:72px; height:72px; display:block; filter:drop-shadow(0 8px 18px rgba(0,0,0,.6)); animation:museFloat 4.5s ease-in-out infinite;}
+    .muse-card::before{
+      content:"✦"; position:absolute; right:-6px; top:-18px; font-size:76px; color:rgba(255,255,255,.045);
+      animation:slowSpin 24s linear infinite;
+    }
+    @keyframes slowSpin{to{transform:rotate(360deg)}}
+    .muse-avatar{position:relative; width:86px; height:96px; flex:0 0 auto;}
+    .muse-avatar svg{width:86px; height:96px; display:block; filter:drop-shadow(0 10px 20px rgba(0,0,0,.9)); animation:museFloat 4.5s ease-in-out infinite;}
     @keyframes museFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    .muse-eyes{transform-box:fill-box; transform-origin:center; animation:blink 6s ease-in-out infinite;}
+    @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+    .muse-spark{animation:twinkle 3.5s ease-in-out infinite; transform-box:fill-box; transform-origin:center;}
+    .muse-spark.b{animation-delay:-1.7s}
     .muse-status{
-      position:absolute; right:4px; bottom:6px; width:12px; height:12px; border-radius:50%;
-      background:#fff; border:2px solid #0b0b0b; box-shadow:0 0 0 4px rgba(255,255,255,.10);
+      position:absolute; right:4px; bottom:8px; width:11px; height:11px; border-radius:50%;
+      background:#fff; border:2px solid #080808; box-shadow:0 0 0 4px rgba(255,255,255,.10);
     }
-    .muse-name{font-size:15px; font-weight:650; color:#fafafa; letter-spacing:-.01em;}
-    .muse-role{margin-top:4px; font-size:12px; color:var(--muted);}
+    .muse-meta{position:relative; z-index:1;}
+    .muse-name{font-size:16px; font-weight:680; color:#fafafa; letter-spacing:.01em;}
+    .muse-name small{display:block; margin-top:2px; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); font-weight:600;}
+    .muse-role{margin-top:7px; font-size:12px; color:var(--muted-2);}
 
     .badge{
       display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px;
       font-size:11px; font-weight:600; letter-spacing:.02em; border:1px solid transparent; transition:all .25s ease;
     }
     .badge.neutral{color:var(--muted); background:rgba(255,255,255,.04); border-color:var(--line);}
-    .badge.ok{color:#fafafa; background:var(--ok-soft); border-color:rgba(255,255,255,.22);}
+    .badge.ok{color:#fafafa; background:var(--ok-soft); border-color:rgba(255,255,255,.24);}
     .badge.warn{color:var(--warn); background:var(--warn-soft); border-color:var(--line);}
 
     /* upload area */
     .drop{
-      border:1px dashed rgba(255,255,255,.22); background:rgba(255,255,255,.02); border-radius:16px;
-      padding:26px 20px; text-align:center; transition:all .25s ease; position:relative;
+      border:1px dashed rgba(255,255,255,.24); background:rgba(255,255,255,.02); border-radius:16px;
+      padding:24px 20px; text-align:center; transition:all .25s ease; position:relative;
     }
-    .drop:hover{border-color:rgba(255,255,255,.45); background:rgba(255,255,255,.045); transform:translateY(-1px);}
+    .drop:hover{border-color:rgba(255,255,255,.46); background:rgba(255,255,255,.045); transform:translateY(-1px);}
     .drop-icon{
       width:46px; height:46px; margin:0 auto 14px; border-radius:14px; display:grid; place-items:center;
-      background:rgba(255,255,255,.06); color:#e4e4e7; border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.06); color:#e4e4e7; border:1px solid rgba(255,255,255,.14);
     }
     .drop-title{font-size:14px; font-weight:550; color:#f4f4f5; margin-bottom:6px;}
     .drop-sub{font-size:12px; color:var(--muted); margin-bottom:16px;}
@@ -176,21 +210,24 @@ def home():
       background:rgba(255,255,255,.05); color:var(--text); font:inherit; font-size:12px; cursor:pointer;
     }
     .btn{
-      appearance:none; border:1px solid rgba(255,255,255,.22); border-radius:12px; padding:12px 18px;
+      appearance:none; border:1px solid rgba(255,255,255,.24); border-radius:12px; padding:12px 18px;
       font:inherit; font-weight:600; font-size:13px;
-      cursor:pointer; color:#fff; background:linear-gradient(135deg, #262626, #080808);
-      box-shadow:0 8px 24px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
-      transition:all .2s ease; position:relative; width:100%;
+      cursor:pointer; color:#fff; background:linear-gradient(135deg, #2a2a2d, #070708);
+      box-shadow:0 8px 24px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.10);
+      transition:all .2s ease; position:relative; overflow:hidden; width:100%;
     }
-    .btn:hover{transform:translateY(-1px); border-color:rgba(255,255,255,.42); background:linear-gradient(135deg, #303030, #0c0c0c); box-shadow:0 12px 30px rgba(0,0,0,.65);}
+    .btn::after{content:""; position:absolute; inset:-40%; background:linear-gradient(115deg, transparent 40%, rgba(255,255,255,.14) 50%, transparent 60%); transform:translateX(-130%); transition:transform .6s ease;}
+    .btn:hover::after{transform:translateX(130%);}
+    .btn:hover{transform:translateY(-1px); border-color:rgba(255,255,255,.44); background:linear-gradient(135deg, #343438, #0b0b0c);}
     .btn:active{transform:translateY(0);}
-    .btn:disabled{opacity:.6; cursor:not-allowed; transform:none; box-shadow:none;}
+    .btn:disabled{opacity:.6; cursor:not-allowed; transform:none;}
     .btn.secondary{
       background:rgba(255,255,255,.035); color:var(--muted-2); border:1px solid var(--line);
       box-shadow:none; width:auto; white-space:nowrap;
     }
+    .btn.secondary::after{display:none;}
     .btn.secondary:hover{background:rgba(255,255,255,.08); color:var(--text); border-color:var(--line-strong);}
-    .btn-inner{display:inline-flex; align-items:center; gap:10px; justify-content:center;}
+    .btn-inner{display:inline-flex; align-items:center; gap:10px; justify-content:center; position:relative; z-index:1;}
     .spinner{
       width:15px; height:15px; border:2px solid rgba(255,255,255,.25); border-top-color:#fff;
       border-radius:50%; animation:spin .8s linear infinite; display:none;
@@ -202,12 +239,12 @@ def home():
     label{display:block; font-size:12px; font-weight:600; color:#d4d4d8; margin-bottom:8px; letter-spacing:.01em;}
     .row{display:flex; gap:10px; align-items:center;}
     .input, textarea{
-      width:100%; background:rgba(0,0,0,.55); color:var(--text); border:1px solid var(--line);
+      width:100%; background:rgba(0,0,0,.6); color:var(--text); border:1px solid var(--line);
       border-radius:12px; padding:13px 14px; font:inherit; font-size:13px; outline:none;
       transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
     }
     .input::placeholder, textarea::placeholder{color:#6b6b73;}
-    .input:focus, textarea:focus{border-color:rgba(255,255,255,.45); box-shadow:0 0 0 4px rgba(255,255,255,.07); background:rgba(0,0,0,.75);}
+    .input:focus, textarea:focus{border-color:rgba(255,255,255,.45); box-shadow:0 0 0 4px rgba(255,255,255,.07); background:rgba(0,0,0,.8);}
     textarea{min-height:92px; resize:vertical; line-height:1.6;}
 
     .meta{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px;}
@@ -225,37 +262,41 @@ def home():
 
     /* chat */
     .chat-log{flex:1; padding:24px; overflow:auto; display:flex; flex-direction:column; gap:18px; scroll-behavior:smooth;}
-    .empty{margin:auto; text-align:center; max-width:420px; padding:40px 20px; animation:fadeUp .8s ease .2s both;}
+    .empty{margin:auto; text-align:center; max-width:440px; padding:36px 20px; animation:fadeUp .8s ease .2s both;}
     .empty-icon{
-      width:64px; height:64px; margin:0 auto 20px; border-radius:20px; display:grid; place-items:center;
-      background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
-      border:1px solid rgba(255,255,255,.14); color:#e4e4e7;
+      width:70px; height:70px; margin:0 auto 20px; border-radius:22px; display:grid; place-items:center;
+      background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.025));
+      border:1px solid rgba(255,255,255,.16); color:#f4f4f5;
+      box-shadow:0 10px 30px rgba(0,0,0,.7);
     }
-    .empty h3{margin:0 0 10px; font-size:20px; font-weight:600; letter-spacing:-.01em; color:#fafafa;}
+    .empty-icon svg{animation:museFloat 4.5s ease-in-out infinite;}
+    .empty h3{margin:0 0 10px; font-size:20px; font-weight:620; letter-spacing:.01em; color:#fafafa;}
     .empty p{margin:0; font-size:14px; line-height:1.75; color:var(--muted);}
 
     .msg{display:flex; gap:12px; max-width:84%; animation:msgIn .35s ease both;}
     @keyframes msgIn{from{opacity:0; transform:translateY(10px) scale(.98)}to{opacity:1; transform:translateY(0) scale(1)}}
     .msg.user{align-self:flex-end; flex-direction:row-reverse;}
     .avatar{
-      width:34px; height:34px; border-radius:12px; flex:0 0 auto; display:grid; place-items:center;
+      width:36px; height:36px; border-radius:12px; flex:0 0 auto; display:grid; place-items:center; overflow:hidden;
       font-size:12px; font-weight:700; border:1px solid var(--line); background:rgba(255,255,255,.05); color:var(--muted-2);
     }
-    .msg.bot .avatar{background:linear-gradient(135deg, #262626, #0a0a0a); color:#fff; border-color:rgba(255,255,255,.20);}
+    .avatar svg{width:36px; height:36px; display:block;}
+    .msg.bot .avatar{background:linear-gradient(135deg, #262629, #080809); border-color:rgba(255,255,255,.22);}
     .chat-title-wrap{display:flex; align-items:center; gap:12px;}
     .chat-title-avatar{
-      width:34px; height:34px; border-radius:12px; display:grid; place-items:center; font-size:11px; font-weight:700;
-      color:#fff; background:linear-gradient(135deg, #2b2b2b, #090909); border:1px solid rgba(255,255,255,.20);
+      width:36px; height:36px; border-radius:12px; display:grid; place-items:center; overflow:hidden;
+      background:linear-gradient(135deg, #2b2b2e, #09090a); border:1px solid rgba(255,255,255,.22);
     }
+    .chat-title-avatar svg{width:36px; height:36px; display:block;}
     .chat-sub{margin-top:3px; font-size:11px; color:var(--muted);}
     .msg.user .avatar{background:rgba(255,255,255,.09); color:#fafafa;}
     .bubble{
       padding:14px 16px; border-radius:16px; line-height:1.75; font-size:14px; border:1px solid var(--line);
       background:rgba(255,255,255,.03); color:#e8e8ea; white-space:pre-wrap; word-wrap:break-word;
-      box-shadow:0 2px 10px rgba(0,0,0,.35);
+      box-shadow:0 2px 10px rgba(0,0,0,.4);
     }
     .msg.user .bubble{
-      background:linear-gradient(135deg, #282828, #0b0b0b);
+      background:linear-gradient(135deg, #28282b, #0a0a0b);
       color:#fff; border-color:rgba(255,255,255,.18);
     }
     .msg.bot .bubble{border-top-left-radius:6px;}
@@ -277,15 +318,13 @@ def home():
     .typing span:nth-child(3){animation-delay:.32s}
     @keyframes bounce{0%,80%,100%{transform:translateY(0); opacity:.35}40%{transform:translateY(-5px); opacity:1}}
 
-    .composer{padding:18px 22px 20px; border-top:1px solid var(--line); background:rgba(0,0,0,.35);}
+    .composer{padding:18px 22px 20px; border-top:1px solid var(--line); background:rgba(0,0,0,.4);}
     .composer-row{display:flex; gap:12px; align-items:flex-end;}
     .send{width:auto; min-width:112px; padding:13px 22px; flex:0 0 auto;}
     .hint{margin-top:10px; font-size:11px; color:#7c7c85; letter-spacing:.01em;}
     .hint kbd{font:inherit; padding:1px 5px; border-radius:5px; background:rgba(255,255,255,.06); border:1px solid var(--line); color:#b4b4bc;}
 
     .footer{margin-top:20px; padding:8px 4px; display:flex; justify-content:space-between; gap:16px; align-items:center; color:#707079; font-size:12px;}
-    .footer a{color:#b4b4bc; text-decoration:none; transition:color .2s;}
-    .footer a:hover{color:#fafafa;}
     .hidden{display:none !important;}
 
     @media (max-width: 700px){
@@ -301,7 +340,8 @@ def home():
   </style>
 </head>
 <body>
-  <div class="ambient"><div class="orb a"></div><div class="orb b"></div><div class="gridlines"></div></div>
+  <div class="ambient"><div class="orb a"></div><div class="orb b"></div><div class="gridlines"></div>
+    <div class="sparkles"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div></div>
   <div class="app">
     <header class="header">
       <div class="brand">
@@ -325,30 +365,63 @@ def home():
         <div class="panel-body">
           <div class="muse-card">
             <div class="muse-avatar" aria-hidden="true">
-              <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img">
+              <svg viewBox="0 0 160 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ChatMuse anime character">
                 <defs>
-                  <linearGradient id="mHair" x1="0" x2="1"><stop offset="0%" stop-color="#171717"/><stop offset="100%" stop-color="#4a4a4a"/></linearGradient>
-                  <linearGradient id="mSuit" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#242424"/><stop offset="100%" stop-color="#080808"/></linearGradient>
+                  <linearGradient id="mHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0f0f2"/><stop offset="55%" stop-color="#b8b8c0"/><stop offset="100%" stop-color="#6e6e78"/></linearGradient>
+                  <linearGradient id="mSuit" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#242427"/><stop offset="100%" stop-color="#08080a"/></linearGradient>
+                  <linearGradient id="mSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#faf1eb"/><stop offset="100%" stop-color="#ead9cf"/></linearGradient>
                 </defs>
-                <circle cx="60" cy="60" r="54" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.16)"/>
-                <path d="M34 56 C30 34 44 18 60 17 C78 16 92 34 88 58 C90 74 82 88 70 92 L50 92 C38 88 31 74 34 56Z" fill="url(#mHair)"/>
-                <path d="M46 88 L74 88 L84 112 L36 112 Z" fill="url(#mSuit)"/>
-                <rect x="55" y="76" width="10" height="12" rx="4" fill="#e8ddd6"/>
-                <ellipse cx="60" cy="58" rx="23" ry="24" fill="#f3eae4"/>
-                <path d="M38 54 C38 36 48 27 60 26 C74 25 83 38 82 55 C76 48 69 46 62 50 C55 44 46 45 40 52 Z" fill="url(#mHair)"/>
-                <ellipse cx="52" cy="61" rx="2.8" ry="3.4" fill="#18181b"/><circle cx="53.2" cy="59.6" r="1.1" fill="#fff"/>
-                <ellipse cx="68" cy="61" rx="2.8" ry="3.4" fill="#18181b"/><circle cx="69.2" cy="59.6" r="1.1" fill="#fff"/>
-                <path d="M55 70 Q60 73 65 70" stroke="#7a7a80" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-                <circle cx="46" cy="67" r="3.2" fill="#a1a1aa" opacity=".35"/>
-                <circle cx="74" cy="67" r="3.2" fill="#a1a1aa" opacity=".35"/>
-                <rect x="44" y="84" width="32" height="20" rx="4" fill="#f4f4f5" opacity=".95"/>
-                <path d="M60 84 L60 104" stroke="#a1a1aa" stroke-width="1.2"/>
+                <circle cx="80" cy="86" r="66" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.16)" stroke-width="1"/>
+                <circle cx="80" cy="86" r="58" fill="none" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 7"/>
+                <g class="muse-spark" fill="#fff"><polygon points="26,44 28,50 34,52 28,54 26,60 24,54 18,52 24,50"/></g>
+                <g class="muse-spark b" fill="#d4d4d8"><polygon points="136,102 137.5,106 141.5,107.5 137.5,109 136,113 134.5,109 130.5,107.5 134.5,106"/></g>
+                <!-- flowing back hair -->
+                <path d="M42 92 C34 58 48 26 80 24 C113 22 128 56 120 94 C126 120 118 150 108 162 L96 142 L64 142 L52 162 C42 150 36 120 42 92 Z" fill="url(#mHair)"/>
+                <path d="M44 104 C38 126 44 150 52 162 L60 144 Z" fill="#8b8b94" opacity=".65"/>
+                <path d="M118 104 C124 126 118 150 108 162 L100 144 Z" fill="#8b8b94" opacity=".65"/>
+                <!-- ahoge -->
+                <path d="M84 27 C88 12 102 8 108 12 C99 13 94 20 93 28 Z" fill="#e4e4e7"/>
+                <!-- blazer & sailor collar -->
+                <path d="M56 134 L104 134 L126 174 L34 174 Z" fill="url(#mSuit)" stroke="rgba(255,255,255,.14)" stroke-width="1"/>
+                <path d="M58 134 L80 158 L102 134 L94 128 L66 128 Z" fill="#f4f4f5"/>
+                <path d="M66 128 L80 158 L94 128" fill="none" stroke="#9a9aa2" stroke-width="1.2"/>
+                <path d="M74 156 L80 162 L86 156 L86 170 L80 175 L74 170 Z" fill="#e4e4e7"/>
+                <rect x="76" y="116" width="8" height="15" rx="3" fill="#ead9cf"/>
+                <!-- face -->
+                <ellipse cx="80" cy="86" rx="29" ry="30" fill="url(#mSkin)"/>
+                <!-- blush -->
+                <ellipse cx="62" cy="95" rx="5" ry="2.6" fill="#a1a1aa" opacity=".32"/>
+                <ellipse cx="98" cy="95" rx="5" ry="2.6" fill="#a1a1aa" opacity=".32"/>
+                <!-- eyes (blink) -->
+                <g class="muse-eyes">
+                  <path d="M58 84 Q66 76 74 84" stroke="#18181b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="66" cy="89" rx="4.6" ry="6.2" fill="#18181b"/>
+                  <ellipse cx="66" cy="90" rx="2.6" ry="4" fill="#52525b"/>
+                  <circle cx="67.8" cy="86.4" r="1.7" fill="#fff"/>
+                  <path d="M86 84 Q94 76 102 84" stroke="#18181b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="94" cy="89" rx="4.6" ry="6.2" fill="#18181b"/>
+                  <ellipse cx="94" cy="90" rx="2.6" ry="4" fill="#52525b"/>
+                  <circle cx="95.8" cy="86.4" r="1.7" fill="#fff"/>
+                </g>
+                <path d="M76 104 Q80 107 84 104" stroke="#7a7a80" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                <!-- bangs -->
+                <path d="M50 80 C50 48 63 36 80 35 C98 34 111 48 110 82 C103 68 96 62 88 68 C83 58 74 56 68 68 C61 62 55 68 50 80 Z" fill="url(#mHair)"/>
+                <path d="M62 42 C58 56 56 68 54 78" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/>
+                <path d="M94 42 C98 56 101 68 104 78" stroke="#fff" stroke-opacity=".25" stroke-width="1.2" fill="none"/>
+                <!-- star hairpin -->
+                <polygon points="106,54 108,59 113,59 109,62 110.5,67 106,64 101.5,67 103,62 99,59 104,59" fill="#fafafa"/>
+                <!-- floating PDF book -->
+                <g transform="translate(98,138) rotate(8)">
+                  <rect x="0" y="0" width="34" height="26" rx="3" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1"/>
+                  <path d="M17 0 L17 26" stroke="#c4c4cc" stroke-width="1"/>
+                  <text x="17" y="17" font-size="9" font-weight="700" text-anchor="middle" fill="#18181b" font-family="Inter, sans-serif">PDF</text>
+                </g>
               </svg>
               <span class="muse-status"></span>
             </div>
             <div class="muse-meta">
-              <div class="muse-name">ChatMuse</div>
-              <div class="muse-role">Your document assistant</div>
+              <div class="muse-name">ChatMuse<small>Anime document companion</small></div>
+              <div class="muse-role">Grounded answers, verified against your PDF.</div>
             </div>
           </div>
 
@@ -384,7 +457,20 @@ def home():
       <section class="panel main">
         <div class="panel-head">
           <div class="chat-title-wrap">
-            <div class="chat-title-avatar">CM</div>
+            <div class="chat-title-avatar"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                <rect width="64" height="64" rx="14" fill="#0b0b0d"/>
+                <path d="M14 38 C13 22 21 11 32 10 C44 9 52 21 50 39 L48 56 L16 56 Z" fill="#8e8e96"/>
+                <path d="M19 54 L45 54 L52 64 L12 64 Z" fill="#1b1b1e"/>
+                <path d="M25 54 L32 62 L39 54 Z" fill="#f4f4f5"/>
+                <rect x="29" y="45" width="6" height="9" rx="2" fill="#e8ddd6"/>
+                <ellipse cx="32" cy="34" rx="14" ry="15" fill="#f3eae4"/>
+                <path d="M18 32 C18 19 24 13 32 13 C41 13 46 20 46 33 C41 27 36 26 32 29 C27 24 22 26 19 31 Z" fill="#d4d4d8"/>
+                <path d="M35 12 C37 6 42 5 44 6 C41 8 40 11 39 13 Z" fill="#d4d4d8"/>
+                <ellipse cx="27" cy="36" rx="2.2" ry="2.8" fill="#18181b"/><circle cx="27.8" cy="34.8" r=".8" fill="#fff"/>
+                <ellipse cx="37" cy="36" rx="2.2" ry="2.8" fill="#18181b"/><circle cx="37.8" cy="34.8" r=".8" fill="#fff"/>
+                <path d="M30 42 Q32 43.6 34 42" stroke="#7a7a80" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                <polygon points="45,20 46,23 49,23 46.6,25 47.6,28 45,26.2 42.4,28 43.4,25 41,23 44,23" fill="#fafafa"/>
+              </svg></div>
             <div>
               <h2>ChatMuse</h2>
               <div class="chat-sub">Online · Ready to help</div>
@@ -395,7 +481,20 @@ def home():
         <div id="chatLog" class="chat-log">
           <div class="empty" id="welcome">
             <div class="empty-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span style="width:48px;height:48px;display:block"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                <rect width="64" height="64" rx="14" fill="#0b0b0d"/>
+                <path d="M14 38 C13 22 21 11 32 10 C44 9 52 21 50 39 L48 56 L16 56 Z" fill="#8e8e96"/>
+                <path d="M19 54 L45 54 L52 64 L12 64 Z" fill="#1b1b1e"/>
+                <path d="M25 54 L32 62 L39 54 Z" fill="#f4f4f5"/>
+                <rect x="29" y="45" width="6" height="9" rx="2" fill="#e8ddd6"/>
+                <ellipse cx="32" cy="34" rx="14" ry="15" fill="#f3eae4"/>
+                <path d="M18 32 C18 19 24 13 32 13 C41 13 46 20 46 33 C41 27 36 26 32 29 C27 24 22 26 19 31 Z" fill="#d4d4d8"/>
+                <path d="M35 12 C37 6 42 5 44 6 C41 8 40 11 39 13 Z" fill="#d4d4d8"/>
+                <ellipse cx="27" cy="36" rx="2.2" ry="2.8" fill="#18181b"/><circle cx="27.8" cy="34.8" r=".8" fill="#fff"/>
+                <ellipse cx="37" cy="36" rx="2.2" ry="2.8" fill="#18181b"/><circle cx="37.8" cy="34.8" r=".8" fill="#fff"/>
+                <path d="M30 42 Q32 43.6 34 42" stroke="#7a7a80" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                <polygon points="45,20 46,23 49,23 46.6,25 47.6,28 45,26.2 42.4,28 43.4,25 41,23 44,23" fill="#fafafa"/>
+              </svg></span>
             </div>
             <h3>Ask about your document</h3>
             <p>Upload a PDF on the left, then ask a question. Answers are grounded in the document’s content.</p>
@@ -420,6 +519,7 @@ def home():
   </div>
 
   <script>
+    const MUSE_FACE = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"> <rect width="64" height="64" rx="14" fill="#0b0b0d"/> <path d="M14 38 C13 22 21 11 32 10 C44 9 52 21 50 39 L48 56 L16 56 Z" fill="#8e8e96"/> <path d="M19 54 L45 54 L52 64 L12 64 Z" fill="#1b1b1e"/> <path d="M25 54 L32 62 L39 54 Z" fill="#f4f4f5"/> <rect x="29" y="45" width="6" height="9" rx="2" fill="#e8ddd6"/> <ellipse cx="32" cy="34" rx="14" ry="15" fill="#f3eae4"/> <path d="M18 32 C18 19 24 13 32 13 C41 13 46 20 46 33 C41 27 36 26 32 29 C27 24 22 26 19 31 Z" fill="#d4d4d8"/> <path d="M35 12 C37 6 42 5 44 6 C41 8 40 11 39 13 Z" fill="#d4d4d8"/> <ellipse cx="27" cy="36" rx="2.2" ry="2.8" fill="#18181b"/><circle cx="27.8" cy="34.8" r=".8" fill="#fff"/> <ellipse cx="37" cy="36" rx="2.2" ry="2.8" fill="#18181b"/><circle cx="37.8" cy="34.8" r=".8" fill="#fff"/> <path d="M30 42 Q32 43.6 34 42" stroke="#7a7a80" stroke-width="1.2" fill="none" stroke-linecap="round"/> <polygon points="45,20 46,23 49,23 46.6,25 47.6,28 45,26.2 42.4,28 43.4,25 41,23 44,23" fill="#fafafa"/>              </svg>`;
     const chatLog = document.getElementById('chatLog');
     const questionEl = document.getElementById('question');
     const uploadStatus = document.getElementById('uploadStatus');
@@ -447,7 +547,7 @@ def home():
       wrap.className = 'msg ' + role;
       const avatar = document.createElement('div');
       avatar.className = 'avatar';
-      avatar.textContent = role === 'user' ? 'You' : 'CM';
+      if (role === 'user') { avatar.textContent = 'You'; } else { avatar.innerHTML = MUSE_FACE; }
       const bubble = document.createElement('div');
       bubble.className = 'bubble';
       bubble.innerHTML = escapeHtml(text);
@@ -465,7 +565,7 @@ def home():
       wrap.id = 'typingMsg';
       const avatar = document.createElement('div');
       avatar.className = 'avatar';
-      avatar.textContent = 'CM';
+      avatar.innerHTML = MUSE_FACE;
       const bubble = document.createElement('div');
       bubble.className = 'bubble';
       bubble.innerHTML = '<div class="typing-label">ChatMuse is thinking</div><div class="typing" aria-label="Loading"><span></span><span></span><span></span></div>';
