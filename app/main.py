@@ -738,7 +738,10 @@ def ask_question(payload: AskRequest):
     if not chunks:
         return AskResponse(answer=NOT_FOUND, supported=False, sources=[])
     try:
-        chunks = select_chunks(payload.question, chunks, limit=settings.selected_chunk_limit)
+        # For small result sets, pass all retrieved evidence directly (saves an LLM
+        # call and avoids dropping relevant sections of a multi-section chunk).
+        if len(chunks) > settings.selected_chunk_limit:
+            chunks = select_chunks(payload.question, chunks, limit=settings.selected_chunk_limit)
         if not chunks:
             return AskResponse(
                 answer=NOT_FOUND,
@@ -764,8 +767,8 @@ def ask_question(payload: AskRequest):
         if "429" in msg or "rate_limit" in msg.lower():
             raise HTTPException(
                 429,
-                "Groq free-tier rate limit reached. Wait a few seconds and try again "
-                "(or set GROQ_MODEL to a lighter model in .env).",
+                "Groq free-tier rate limit reached (daily/per-minute quota). Wait and try again, "
+                "or switch GROQ_MODEL to another available model.",
             ) from exc
         raise HTTPException(502, f"AI processing failed: {msg}") from exc
 

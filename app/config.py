@@ -16,7 +16,8 @@ class Settings(BaseSettings):
     top_k: int = 12
     selected_chunk_limit: int = 6
     # Cosine distance for the bundled MiniLM model (lower is more similar).
-    # Raise to ~0.98 if falling back to hashed embeddings.
+    # A permissive gate lets the passage selector + verifier decide relevance,
+    # which avoids false abstentions on short or paraphrased questions.
     max_cosine_distance: float = 0.78
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

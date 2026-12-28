@@ -27,7 +27,7 @@ def _call(prompt: str, json_mode: bool = False) -> str:
     if "gpt-oss" in settings.groq_model:
         kwargs["extra_body"] = {"reasoning_effort": "low"}
 
-    delays = [2, 4, 8, 12]
+    delays = [2, 4, 8, 15, 25]
     for attempt in range(len(delays) + 1):
         try:
             response = _client().chat.completions.create(**kwargs)
@@ -65,9 +65,10 @@ def _clean_text(text: str) -> str:
 
 def select_chunks(question: str, chunks: list[dict], limit: int = 6) -> list[dict]:
     """Second-stage passage selector: pick the excerpts actually relevant to the question."""
-    # Show full chunk text: relevant facts often appear partway through a long chunk.
+    # Show full 300-word chunks (typically <2200 chars): relevant facts often sit
+    # partway through a chunk, so truncating to 600 chars missed entire sections.
     catalog = "\n\n".join(
-        f"[{c['id']}] Page {c['page']}: {c['text'][:3000]}" for c in chunks
+        f"[{c['id']}] Page {c['page']}: {c['text'][:2200]}" for c in chunks[:6]
     )
     prompt = f"""
 You select which document excerpts are needed to answer a question.
@@ -130,7 +131,7 @@ def verify_answer(question: str, answer: str, chunks: list[dict]) -> dict:
         for c in chunks[:3]:
             if c not in selected:
                 selected.append(c)
-    context = _context(selected[:8])
+    context = _context(selected[:6])
     prompt = f"""
 You are a second, independent evidence-verification agent.
 Your job: compare every factual claim in the proposed answer against the supplied document excerpts.
