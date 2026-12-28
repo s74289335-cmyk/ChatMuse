@@ -582,9 +582,6 @@ def home():
       } else if (meta.supported === false) {
         const c = document.createElement('span'); c.className='chip warn'; c.textContent='Rejected by evidence agent'; sources.appendChild(c);
       }
-      (meta.sources || []).slice(0,6).forEach(s => {
-        const c = document.createElement('span'); c.className='chip'; c.textContent = 'Page ' + s.page; sources.appendChild(c);
-      });
       if (sources.children.length) bubble.appendChild(sources);
     }
 
