@@ -9,12 +9,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     MAX_COSINE_DISTANCE=0.98 \
     CHUNK_SIZE_WORDS=300 \
     CHUNK_OVERLAP_WORDS=50 \
-    GROQ_MODEL=qwen/qwen3.8-27b
+    GROQ_MODEL=openai/gpt-oss-20b
 
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
+    tesseract-ocr \
+    tesseract-ocr-eng \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements-render.txt .

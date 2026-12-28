@@ -24,6 +24,14 @@ class Settings(BaseSettings):
     # selector and verifier decide relevance, avoiding false abstentions on short
     # or paraphrased questions.
     max_cosine_distance: float = 0.98
+    # OCR for scanned PDFs (uses system tesseract binary when available).
+    use_ocr: bool = True
+    ocr_languages: str = "eng"  # e.g. "eng+hin+tam" for multilingual scanned pages
+    # API protection / abuse prevention for public deployments.
+    rate_limit_enabled: bool = True
+    rate_limit_ask_per_min: int = 12
+    rate_limit_upload_per_min: int = 6
+    admin_api_key: str = ""  # optional X-Admin-Key to list/manage all users' documents
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 

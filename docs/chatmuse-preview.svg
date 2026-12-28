@@ -181,16 +181,16 @@
   <!-- Composer -->
   <line x1="442" y1="484" x2="1160" y2="484" stroke="#ffffff" stroke-opacity=".10"/>
   <rect x="464" y="502" width="600" height="58" rx="12" fill="#000000" fill-opacity=".6" stroke="#ffffff" stroke-opacity=".10"/>
-  <text x="480" y="526" font-size="12.5" fill="#6b6b73">Ask a question about the document...</text>
+  <text x="480" y="526" font-size="11" fill="#6b6b73">Ask in English, हिन्दी, தமிழ், বাংলা... — follow-ups welcome</text>
   <rect x="1078" y="502" width="60" height="58" rx="12" fill="url(#btn)" stroke="#ffffff" stroke-opacity=".24"/>
   <text x="1108" y="536" font-size="12.5" font-weight="600" fill="#fff" text-anchor="middle">Send</text>
-  <text x="464" y="576" font-size="10.5" fill="#7c7c85">Press</text>
-  <rect x="498" y="565" width="30" height="15" rx="4" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".10"/>
-  <text x="513" y="576" font-size="9.5" fill="#b4b4bc" text-anchor="middle">Ctrl</text>
-  <text x="534" y="576" font-size="10.5" fill="#7c7c85">+</text>
-  <rect x="545" y="565" width="30" height="15" rx="4" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".10"/>
-  <text x="560" y="576" font-size="9.5" fill="#b4b4bc" text-anchor="middle">Enter</text>
-  <text x="581" y="576" font-size="10.5" fill="#7c7c85">to send.</text>
+  <text x="464" y="576" font-size="10.5" fill="#7c7c85">Follow-ups &amp; Indic languages supported · Press</text>
+  <rect x="702" y="565" width="30" height="15" rx="4" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".10"/>
+  <text x="717" y="576" font-size="9.5" fill="#b4b4bc" text-anchor="middle">Ctrl</text>
+  <text x="738" y="576" font-size="10.5" fill="#7c7c85">+</text>
+  <rect x="748" y="565" width="32" height="15" rx="4" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".10"/>
+  <text x="764" y="576" font-size="9.5" fill="#b4b4bc" text-anchor="middle">Enter</text>
+  <text x="786" y="576" font-size="10.5" fill="#7c7c85">to send.</text>
 
   <!-- Footer (open-source, no API docs link) -->
   <text x="40" y="609" font-size="11.5" fill="#8b8b93">ChatMuse · Open-source for public good · GitHub</text>

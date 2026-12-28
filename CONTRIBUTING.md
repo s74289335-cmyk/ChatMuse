@@ -40,13 +40,19 @@ uvicorn app.main:app --reload
 4. If you change UI copy or layout, update `docs/chatmuse-preview.svg` so the README preview matches the real interface.
 5. Use plain-text answers without Markdown markers (`**`, backticks) or page-reference clutter — the UI renders plain text.
 
+## Testing & benchmarks
+
+- `pytest -q` runs offline unit/integration tests (CI uses `EMBEDDING_BACKEND=hashed` with `tesseract-ocr` installed — LLM calls are mocked).
+- `python scripts/evaluate.py` runs `evals/golden_qa.json` against a real LLM (requires `GROQ_API_KEY` or `LLM_BASE_URL`) and checks answerable accuracy, exact abstention, Hindi queries, follow-ups, and prompt-injection resistance. **Always run `evaluate.py` after changing prompts, retrieval, or selection logic**, and include before/after numbers in your PR.
+
 ## Good first issues (high social impact)
 
-- **Offline OCR for scanned PDFs** (`app/services/pdf_extractor.py`): many government notices and ration cards are scans. Add an optional Tesseract path (`USE_OCR=true`) with clear fallback errors.
-- **Multilingual support**: support Indic-language queries and embeddings (e.g. multilingual-e5 / BGE-m3) so citizens can ask in Hindi, Tamil, Bengali, etc. and get answers grounded in English or local-language PDFs.
-- **Citation viewer**: optional side panel showing the retrieved excerpt for each answer so users can verify wording with their own eyes.
-- **Evaluation suite**: curated small public-good PDF benchmarks (scholarship rules, ration eligibility, leave policies) with automated grounding/abstention accuracy tests.
-- **Accessibility**: screen-reader labels, high-contrast audit, full keyboard navigation.
+- **Highlight-on-page viewer**: render PDF pages with PyMuPDF and highlight the bounding boxes of the quoted `evidence` passages so users can see the clause in context.
+- **Streaming responses**: stream generator tokens (`text/event-stream`) while still running `verify_answer` before marking an answer "Verified".
+- **Native non-English document corpora**: bundle or auto-load a multilingual embedding model (e.g. `paraphrase-multilingual-MiniLM-L12-v2`) for PDFs originally written in Hindi, Tamil, Bengali, etc., and expand `evals/golden_qa.json` with native-language PDF cases.
+- **Indic OCR test matrix**: add CI coverage for `OCR_LANGUAGES=eng+hin` scans.
+- **Persistent storage backend**: optional PostgreSQL / pgvector backend so multi-instance production deployments share uploaded documents.
+- **Accessibility**: screen-reader labels, high-contrast audit, full keyboard navigation (including the evidence `<details>` panels).
 
 ## Reporting bugs
 

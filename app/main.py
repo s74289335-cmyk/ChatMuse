@@ -6,19 +6,28 @@ os.environ["ANONYMIZED_TELEMETRY"] = "False"
 warnings.filterwarnings("ignore", message="urllib3 v2 only supports OpenSSL", category=Warning)
 
 import json
+import secrets
 import uuid
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse
 
 from app.config import settings
 from app.schemas import AskRequest, AskResponse, UploadResponse
 from app.services.chunker import chunk_pages
 from app.services.embedding import embed_query, embed_texts
-from app.services.llm import NOT_FOUND, generate_answer, select_chunks, using_local_llm, verify_answer
-from app.services.pdf_extractor import extract_pdf
-from app.vectorstore import add_chunks, delete_document, search_chunks
+from app.services.llm import (
+    NOT_FOUND,
+    generate_answer,
+    prepare_retrieval_query,
+    select_chunks,
+    using_local_llm,
+    verify_answer,
+)
+from app.services.pdf_extractor import extract_pdf, ocr_available
+from app.services.ratelimit import SlidingWindowLimiter
+from app.vectorstore import add_chunks, delete_document, hybrid_search
 
 app = FastAPI(
     title=settings.app_name,
@@ -53,6 +62,30 @@ def _save_documents() -> None:
 
 
 DOCUMENTS: dict[str, dict] = _load_documents()
+limiter = SlidingWindowLimiter()
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _is_admin(request: Request) -> bool:
+    if not settings.admin_api_key:
+        return False
+    return secrets.compare_digest(request.headers.get("x-admin-key", ""), settings.admin_api_key)
+
+
+def _enforce_rate_limit(bucket: str, request: Request, per_minute: int) -> None:
+    if not settings.rate_limit_enabled:
+        return
+    if not limiter.allow(f"{bucket}:{_client_ip(request)}", per_minute, 60.0):
+        raise HTTPException(
+            429,
+            f"Too many {bucket} requests from your network. Please wait a minute and try again.",
+        )
 
 
 @app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
@@ -318,6 +351,15 @@ def home():
     .sug-chip:hover{background:rgba(255,255,255,.09); border-color:var(--line-strong); color:#fff; transform:translateY(-1px);}
     .btn.delete:hover{background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.3);}
 
+    .evidence{margin-top:10px; padding-top:9px; border-top:1px solid var(--line);}
+    .evidence summary{cursor:pointer; font-size:12px; font-weight:500; color:#a1a1aa; user-select:none; list-style:none;}
+    .evidence summary::-webkit-details-marker{display:none;}
+    .evidence summary::before{content:"▸ "; color:#8b8b93;}
+    .evidence[open] summary::before{content:"▾ ";}
+    .evidence summary:hover{color:#fff;}
+    .ev-item{margin-top:8px; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,.03); border:1px solid var(--line); font-size:12px; line-height:1.65; color:#c4c4cc;}
+    .ev-head{font-size:11px; font-weight:600; color:#8b8b93; margin-bottom:4px;}
+
     /* typing indicator */
     .typing{display:inline-flex; align-items:center; gap:5px; padding:4px 2px;}
     .typing-label{font-size:11px; color:var(--muted); margin-bottom:8px;}
@@ -519,12 +561,12 @@ def home():
         </div>
         <div class="composer">
           <div class="composer-row">
-            <textarea id="question" class="input" placeholder="Ask a question about the document..."></textarea>
+            <textarea id="question" class="input" placeholder="Ask a question (English, हिन्दी, தமிழ், বাংলা...) — follow-ups welcome"></textarea>
             <button id="askBtn" class="btn send" onclick="ask()">
               <span class="btn-inner"><span class="spinner"></span><span id="askBtnText">Send</span></span>
             </button>
           </div>
-          <div class="hint">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to send.</div>
+          <div class="hint">Follow-ups &amp; Indic languages supported · Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to send.</div>
         </div>
       </section>
     </div>
@@ -543,6 +585,30 @@ def home():
     const docBadge = document.getElementById('docBadge');
     const topDot = document.getElementById('topDot');
     const topStatus = document.getElementById('topStatus');
+    let chatHistory = [];
+    let historyDocId = '';
+
+    function loadOwnerTokens() {
+      try { return JSON.parse(localStorage.getItem('chatmuse_owner_tokens') || '{}'); } catch (e) { return {}; }
+    }
+    function saveOwnerToken(docId, token) {
+      if (!token) return;
+      try {
+        const all = loadOwnerTokens();
+        all[docId] = token;
+        localStorage.setItem('chatmuse_owner_tokens', JSON.stringify(all));
+      } catch (e) {}
+    }
+    function getOwnerToken(docId) {
+      return loadOwnerTokens()[docId] || '';
+    }
+    function removeOwnerToken(docId) {
+      try {
+        const all = loadOwnerTokens();
+        delete all[docId];
+        localStorage.setItem('chatmuse_owner_tokens', JSON.stringify(all));
+      } catch (e) {}
+    }
 
     function setStatus(msg, type) {
       uploadStatus.textContent = msg;
@@ -598,9 +664,30 @@ def home():
       if (meta.supported === true) {
         const c = document.createElement('span'); c.className='chip ok'; c.textContent='Verified by evidence agent'; sources.appendChild(c);
       } else if (meta.supported === false) {
-        const c = document.createElement('span'); c.className='chip warn'; c.textContent='Rejected by evidence agent'; sources.appendChild(c);
+        const c = document.createElement('span'); c.className='chip warn'; c.textContent='Not supported by document'; sources.appendChild(c);
       }
       if (sources.children.length) bubble.appendChild(sources);
+
+      if (meta.evidence && meta.evidence.length) {
+        const details = document.createElement('details');
+        details.className = 'evidence';
+        const summary = document.createElement('summary');
+        summary.textContent = (meta.supported ? 'Show evidence (' : 'Passages checked (') + meta.evidence.length + ')';
+        details.appendChild(summary);
+        meta.evidence.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'ev-item';
+          const head = document.createElement('div');
+          head.className = 'ev-head';
+          head.textContent = 'Excerpt ' + (idx + 1) + ' · Page ' + item.page;
+          const quote = document.createElement('div');
+          quote.textContent = item.quote;
+          card.appendChild(head);
+          card.appendChild(quote);
+          details.appendChild(card);
+        });
+        bubble.appendChild(details);
+      }
     }
 
     async function uploadPdf() {
@@ -615,13 +702,17 @@ def home():
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.detail || ('Upload failed (' + res.status + ')'));
         document.getElementById('docid').value = data.document_id;
+        saveOwnerToken(data.document_id, data.delete_token);
+        chatHistory = [];
+        historyDocId = data.document_id;
         document.getElementById('metaPages').textContent = data.pages;
         document.getElementById('metaChunks').textContent = data.chunks;
         docBadge.textContent = 'Indexed';
         docBadge.className = 'badge ok';
         topDot.classList.add('ready');
         topStatus.textContent = data.filename;
-        setStatus('Document indexed successfully.\\n' + data.filename + ' · ' + data.pages + ' pages · ' + data.chunks + ' chunks', 'ok');
+        const ocrNote = data.ocr_pages ? '\\nOCR applied to ' + data.ocr_pages + ' scanned page(s).' : '';
+        setStatus('Document indexed successfully.\\n' + data.filename + ' · ' + data.pages + ' pages · ' + data.chunks + ' chunks' + ocrNote, 'ok');
         addMessage('bot', 'Document ready. You can now ask questions about "' + data.filename + '".');
       } catch (err) {
         docBadge.textContent = 'Error';
@@ -643,16 +734,20 @@ def home():
       questionEl.value = '';
       setLoading('askBtn', 'askBtnText', true, 'Thinking...', 'Send');
       const pending = addTyping();
+      const turnsToSend = (docId === historyDocId ? chatHistory : []).slice(-4);
       try {
         const res = await fetch('/ask', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ document_id: docId, question })
+          body: JSON.stringify({ document_id: docId, question, history: turnsToSend })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.detail || ('Request failed (' + res.status + ')'));
         pending.innerHTML = escapeHtml(data.answer || 'No answer returned.');
-        appendMeta(pending, {supported: data.supported, sources: data.sources, verification: data.verification});
+        appendMeta(pending, {supported: data.supported, sources: data.sources, evidence: data.evidence, verification: data.verification});
+        historyDocId = docId;
+        chatHistory.push({ question, answer: data.answer || '' });
+        chatHistory = chatHistory.slice(-6);
       } catch (err) {
         pending.innerHTML = escapeHtml('Something went wrong: ' + err.message);
       } finally {
@@ -679,9 +774,15 @@ def home():
       const docId = idInput.value.trim();
       if (!docId) { setStatus('No document loaded to delete.', ''); return; }
       try {
-        const res = await fetch('/documents/' + encodeURIComponent(docId), { method: 'DELETE' });
+        const headers = { 'X-Document-Token': getOwnerToken(docId) };
+        const adminKey = localStorage.getItem('chatmuse_admin_key');
+        if (adminKey) headers['X-Admin-Key'] = adminKey;
+        const res = await fetch('/documents/' + encodeURIComponent(docId), { method: 'DELETE', headers });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.detail || ('Delete failed (' + res.status + ')'));
+        removeOwnerToken(docId);
+        chatHistory = [];
+        historyDocId = '';
         idInput.value = '';
         document.getElementById('metaPages').textContent = '—';
         document.getElementById('metaChunks').textContent = '—';
@@ -714,11 +815,13 @@ def health():
         "app": settings.app_name,
         "llm_configured": bool(settings.groq_api_key or using_local_llm()),
         "llm_backend": "local" if using_local_llm() else "groq",
+        "ocr_available": ocr_available(),
     }
 
 
 @app.post("/upload", response_model=UploadResponse)
-async def upload_pdf(file: UploadFile = File(...)):
+async def upload_pdf(request: Request, file: UploadFile = File(...)):
+    _enforce_rate_limit("upload", request, settings.rate_limit_upload_per_min)
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(400, "Only PDF files are accepted.")
     content = await file.read()
@@ -732,49 +835,74 @@ async def upload_pdf(file: UploadFile = File(...)):
     path = os.path.join(settings.upload_dir, f"{document_id}.pdf")
     with open(path, "wb") as f:
         f.write(content)
-    pages = extract_pdf(path)
-    chunks = chunk_pages(pages, settings.chunk_size_words, settings.chunk_overlap_words)
-    if not chunks:
-        os.remove(path)
-        raise HTTPException(422, "No text chunks could be created.")
     try:
+        pages = extract_pdf(path)
+        chunks = chunk_pages(pages, settings.chunk_size_words, settings.chunk_overlap_words)
+        if not chunks:
+            raise HTTPException(422, "No text chunks could be created.")
         vectors = embed_texts([c["text"] for c in chunks])
+    except HTTPException:
+        Path(path).unlink(missing_ok=True)
+        raise
     except Exception as exc:
-        # Common local issue: embedding model not cached and no internet.
-        os.remove(path)
+        Path(path).unlink(missing_ok=True)
         raise HTTPException(
             503,
-            "Embedding model could not be loaded. On first run the model must be downloaded "
-            "(internet required once). If you're offline, pre-download "
-            f"'{settings.embedding_model}' or set it to a locally cached model. Details: {exc}",
+            "Embedding or processing error. On first run offline MiniLM needs internet once; "
+            f"otherwise set EMBEDDING_BACKEND=hashed. Details: {exc}",
         ) from exc
+
+    ocr_pages = sum(1 for p in pages if p.get("ocr"))
+    owner_token = secrets.token_urlsafe(24)
     add_chunks(document_id, chunks, vectors)
     DOCUMENTS[document_id] = {
         "filename": Path(file.filename).name,
         "pages": len(pages),
         "chunks": len(chunks),
         "path": path,
+        "owner_token": owner_token,
     }
     _save_documents()
+    message = "PDF processed and indexed."
+    if ocr_pages:
+        message += f" Offline OCR extracted text from {ocr_pages} scanned page(s)."
     return UploadResponse(
         document_id=document_id,
         filename=Path(file.filename).name,
         pages=len(pages),
         chunks=len(chunks),
-        message="PDF processed and indexed.",
+        message=message,
+        ocr_pages=ocr_pages,
+        delete_token=owner_token,
     )
 
 
 @app.post("/ask", response_model=AskResponse)
-def ask_question(payload: AskRequest):
+def ask_question(payload: AskRequest, request: Request):
+    _enforce_rate_limit("ask", request, settings.rate_limit_ask_per_min)
     if payload.document_id not in DOCUMENTS:
-        raise HTTPException(404, "Document not found in this running instance. Upload it again.")
+        raise HTTPException(404, "Document not found on this server. Upload the PDF again.")
+
+    history = [t.model_dump() for t in payload.history[-4:]]
+    # Resolves follow-ups and translates non-English questions into a retrieval query only.
+    retrieval_q = prepare_retrieval_query(payload.question, history)
     try:
-        vector = embed_query(payload.question)
+        vector = embed_query(retrieval_q)
     except Exception as exc:
         raise HTTPException(503, f"Embedding model unavailable: {exc}") from exc
-    chunks = search_chunks(payload.document_id, vector, settings.top_k)
-    if not chunks or chunks[0]["distance"] > settings.max_cosine_distance:
+
+    chunks = hybrid_search(
+        payload.document_id,
+        f"{retrieval_q}\n{payload.question}",
+        vector,
+        settings.top_k,
+    )
+    # Pass vector-close chunks and exact keyword (BM25) matches; selector + verifier filter relevance.
+    chunks = [
+        c for c in chunks
+        if c["distance"] <= settings.max_cosine_distance or c.get("lexical")
+    ]
+    if not chunks:
         return AskResponse(
             answer=NOT_FOUND,
             supported=False,
@@ -786,22 +914,25 @@ def ask_question(payload: AskRequest):
                 "contradictions": [],
             },
             sources=[],
+            evidence=[],
         )
-    # Filter weak candidates rather than stuffing irrelevant text into the prompt.
-    chunks = [c for c in chunks if c["distance"] <= settings.max_cosine_distance]
-    if not chunks:
-        return AskResponse(answer=NOT_FOUND, supported=False, sources=[])
+
     try:
         # For small result sets, pass all retrieved evidence directly (saves an LLM
         # call and avoids dropping relevant sections of a multi-section chunk).
         if len(chunks) > settings.selected_chunk_limit:
-            chunks = select_chunks(payload.question, chunks, limit=settings.selected_chunk_limit)
+            chunks = select_chunks(retrieval_q, chunks, limit=settings.selected_chunk_limit)
+        evidence = [
+            {"page": c["page"], "chunk_id": c["id"], "quote": c["text"][:1200]}
+            for c in chunks[:6]
+        ]
         if not chunks:
             return AskResponse(
                 answer=NOT_FOUND,
                 supported=False,
                 verification={"supported": True, "reason": "No retrieved excerpt contains the requested information."},
                 sources=[],
+                evidence=evidence,
             )
         draft = generate_answer(payload.question, chunks)
         if not draft or NOT_FOUND in draft:
@@ -810,32 +941,64 @@ def ask_question(payload: AskRequest):
                 supported=False,
                 verification={"supported": True, "reason": "The generator abstained because evidence was insufficient."},
                 sources=[],
+                evidence=evidence,
             )
         audit = verify_answer(payload.question, draft, chunks)
         if not audit.get("supported", False):
-            return AskResponse(answer=NOT_FOUND, supported=False, verification=audit, sources=[])
+            return AskResponse(answer=NOT_FOUND, supported=False, verification=audit, sources=[], evidence=evidence)
         sources = [{"page": c["page"], "chunk_id": c["id"], "relevance_distance": round(c["distance"], 4)} for c in chunks]
-        return AskResponse(answer=draft, supported=True, verification=audit, sources=sources)
+        return AskResponse(answer=draft, supported=True, verification=audit, sources=sources, evidence=evidence)
+    except HTTPException:
+        raise
     except Exception as exc:
         msg = str(exc)
         if "429" in msg or "rate_limit" in msg.lower():
             raise HTTPException(
                 429,
-                "Groq free-tier rate limit reached (daily/per-minute quota). Wait and try again, "
-                "or switch GROQ_MODEL to another available model.",
+                "LLM rate limit reached. Wait a minute and try again, switch GROQ_MODEL, "
+                "or run locally with Ollama (LLM_BASE_URL) for unlimited private queries.",
             ) from exc
         raise HTTPException(502, f"AI processing failed: {msg}") from exc
 
 
 @app.get("/documents")
-def list_documents():
-    return [{"document_id": key, **{k: v for k, v in value.items() if k != "path"}} for key, value in DOCUMENTS.items()]
+def list_documents(request: Request):
+    if not _is_admin(request):
+        detail = (
+            "Admin API key required (send X-Admin-Key header)."
+            if settings.admin_api_key
+            else "Public document listing is disabled for privacy. Set ADMIN_API_KEY on the server to enable admin listing."
+        )
+        raise HTTPException(403, detail)
+    return [
+        {"document_id": key, **{k: v for k, v in value.items() if k not in ("path", "owner_token")}}
+        for key, value in DOCUMENTS.items()
+    ]
 
 
 @app.delete("/documents/{document_id}")
-def remove_document(document_id: str):
-    metadata = DOCUMENTS.pop(document_id, None)
-    if metadata and os.path.exists(metadata["path"]):
+def remove_document(document_id: str, request: Request):
+    metadata = DOCUMENTS.get(document_id)
+    if not metadata:
+        raise HTTPException(404, "Document not found.")
+
+    provided_token = request.headers.get("x-document-token", "")
+    stored_token = metadata.get("owner_token", "")
+    is_owner = bool(provided_token and stored_token) and secrets.compare_digest(provided_token, stored_token)
+    is_local_legacy = (
+        not stored_token
+        and not settings.admin_api_key
+        and (request.client.host if request.client else "") in ("127.0.0.1", "::1", "localhost")
+    )
+    if not (_is_admin(request) or is_owner or is_local_legacy):
+        raise HTTPException(
+            403,
+            "Not authorized to delete this document. Delete it from the browser that uploaded it, "
+            "or use the admin API key.",
+        )
+
+    DOCUMENTS.pop(document_id, None)
+    if metadata.get("path") and os.path.exists(metadata["path"]):
         os.remove(metadata["path"])
     delete_document(document_id)
     _save_documents()

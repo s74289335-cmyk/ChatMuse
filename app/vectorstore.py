@@ -53,6 +53,74 @@ def search_chunks(document_id: str, vector: list[float], top_k: int):
         })
     return found
 
+def hybrid_search(document_id: str, query_text: str, vector: list[float], top_k: int):
+    """Hybrid retrieval: vector cosine similarity + BM25 keyword matching fused via RRF."""
+    from app.services.lexical import bm25_scores, reciprocal_rank_fusion
+
+    col = collection(document_id)
+    count = col.count()
+    if count == 0:
+        return []
+
+    pool = min(max(top_k * 3, 24), count)
+    vres = col.query(
+        query_embeddings=[vector],
+        n_results=pool,
+        include=["documents", "metadatas", "distances"],
+    )
+    v_ids = vres["ids"][0]
+    v_lookup = {
+        cid: {
+            "id": cid,
+            "text": vres["documents"][0][i],
+            "page": vres["metadatas"][0][i]["page"],
+            "distance": float(vres["distances"][0][i]),
+        }
+        for i, cid in enumerate(v_ids)
+    }
+
+    # BM25 over all chunk texts for this document (texts + metadata only; cheap).
+    all_data = col.get(include=["documents", "metadatas"])
+    all_ids = all_data["ids"]
+    b_scores = bm25_scores(query_text, all_data["documents"])
+    b_ranked = sorted(
+        ((all_ids[i], b_scores[i]) for i in range(len(all_ids)) if b_scores[i] > 0),
+        key=lambda kv: -kv[1],
+    )
+    b_ids = [cid for cid, _ in b_ranked[:pool]]
+    b_score_map = dict(b_ranked)
+    lexical_hits = set(b_ids)
+
+    fused = reciprocal_rank_fusion([v_ids, b_ids])[:top_k]
+
+    # Fill in text/page/distance for BM25-only hits not present in vector top results.
+    missing = [cid for cid, _ in fused if cid not in v_lookup]
+    if missing:
+        mdata = col.get(ids=missing, include=["documents", "metadatas", "embeddings"])
+        import numpy as np
+        q = np.array(vector, dtype=float)
+        for i, cid in enumerate(mdata["ids"]):
+            emb = np.array(mdata["embeddings"][i], dtype=float)
+            sim = float(np.dot(q, emb) / ((np.linalg.norm(q) * np.linalg.norm(emb)) or 1.0))
+            v_lookup[cid] = {
+                "id": cid,
+                "text": mdata["documents"][i],
+                "page": mdata["metadatas"][i]["page"],
+                "distance": float(1.0 - sim),
+            }
+
+    results = []
+    for cid, score in fused:
+        item = v_lookup.get(cid)
+        if item:
+            item = dict(item)
+            item["score"] = round(score, 6)
+            item["lexical"] = cid in lexical_hits
+            item["bm25_score"] = round(b_score_map.get(cid, 0.0), 4)
+            results.append(item)
+    return results
+
+
 def delete_document(document_id: str):
     name = f"doc_{document_id.replace('-', '')}"
     try:

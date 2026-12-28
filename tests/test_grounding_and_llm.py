@@ -62,11 +62,29 @@ def test_delete_document_removes_registry_and_saves(monkeypatch, tmp_path):
 
     monkeypatch.setattr(main, "REGISTRY_PATH", registry)
     monkeypatch.setattr(main, "delete_document", lambda _id: None)
-    main.DOCUMENTS[doc_id] = {"filename": "t.pdf", "pages": 1, "chunks": 1, "path": str(pdf_path)}
+    monkeypatch.setattr(settings, "admin_api_key", "admin-secret")
+    main.DOCUMENTS[doc_id] = {
+        "filename": "t.pdf",
+        "pages": 1,
+        "chunks": 1,
+        "path": str(pdf_path),
+        "owner_token": "owner-secret",
+    }
     main._save_documents()
 
-    r = TestClient(main.app).delete(f"/documents/{doc_id}")
-    assert r.status_code == 200 and r.json()["deleted"] is True
-    assert not pdf_path.exists()
-    assert doc_id not in main.DOCUMENTS
-    assert doc_id not in json.loads(registry.read_text())
+    client = TestClient(main.app)
+    try:
+        # Someone else's delete attempt is rejected and leaves the file intact.
+        denied = client.delete(f"/documents/{doc_id}")
+        assert denied.status_code == 403
+        assert pdf_path.exists()
+
+        # Owner token (stored by the uploader's browser) succeeds and persists.
+        r = client.delete(f"/documents/{doc_id}", headers={"X-Document-Token": "owner-secret"})
+        assert r.status_code == 200 and r.json()["deleted"] is True
+        assert not pdf_path.exists()
+        assert doc_id not in main.DOCUMENTS
+        assert doc_id not in json.loads(registry.read_text())
+        assert client.delete(f"/documents/{doc_id}").status_code == 404
+    finally:
+        main.DOCUMENTS.pop(doc_id, None)
