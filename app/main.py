@@ -16,7 +16,7 @@ from app.config import settings
 from app.schemas import AskRequest, AskResponse, UploadResponse
 from app.services.chunker import chunk_pages
 from app.services.embedding import embed_query, embed_texts
-from app.services.llm import NOT_FOUND, generate_answer, select_chunks, verify_answer
+from app.services.llm import NOT_FOUND, generate_answer, select_chunks, using_local_llm, verify_answer
 from app.services.pdf_extractor import extract_pdf
 from app.vectorstore import add_chunks, delete_document, search_chunks
 
@@ -309,6 +309,15 @@ def home():
     .chip.ok{background:var(--ok-soft); border-color:rgba(255,255,255,.22); color:#fafafa;}
     .chip.warn{background:var(--warn-soft); border-color:var(--line); color:var(--warn);}
 
+    .suggestions{margin-top:18px; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; max-width:520px;}
+    .sug-chip{
+      cursor:pointer; padding:7px 12px; border-radius:999px; font-size:12px; color:#d4d4d8;
+      background:rgba(255,255,255,.035); border:1px solid var(--line); transition:all .2s ease;
+      animation:fadeUp .6s ease both;
+    }
+    .sug-chip:hover{background:rgba(255,255,255,.09); border-color:var(--line-strong); color:#fff; transform:translateY(-1px);}
+    .btn.delete:hover{background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.3);}
+
     /* typing indicator */
     .typing{display:inline-flex; align-items:center; gap:5px; padding:4px 2px;}
     .typing-label{font-size:11px; color:var(--muted); margin-bottom:8px;}
@@ -323,7 +332,9 @@ def home():
     .hint{margin-top:10px; font-size:11px; color:#7c7c85; letter-spacing:.01em;}
     .hint kbd{font:inherit; padding:1px 5px; border-radius:5px; background:rgba(255,255,255,.06); border:1px solid var(--line); color:#b4b4bc;}
 
-    .footer{margin-top:20px; padding:8px 4px; display:flex; justify-content:space-between; gap:16px; align-items:center; color:#707079; font-size:12px;}
+    .footer{margin-top:20px; padding:8px 4px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; align-items:center; color:#707079; font-size:12px;}
+    .footer a{color:#a1a1aa; text-decoration:none; border-bottom:1px solid rgba(255,255,255,.2);}
+    .footer a:hover{color:#fff; border-color:#fff;}
     .hidden{display:none !important;}
 
     @media (max-width: 700px){
@@ -441,6 +452,7 @@ def home():
             <div class="row">
               <input id="docid" class="input" placeholder="Document ID will appear here" />
               <button class="btn secondary" onclick="copyId()">Copy</button>
+              <button class="btn secondary delete" id="deleteBtn" onclick="deleteCurrentDocument()" title="Permanently delete this document from server storage and index">Delete</button>
             </div>
           </div>
 
@@ -496,7 +508,13 @@ def home():
               </svg></span>
             </div>
             <h3>Ask about your document</h3>
-            <p>Upload a PDF on the left, then ask a question. Answers are grounded in the document’s content.</p>
+            <p>Upload a policy, scheme, handbook, or guide PDF on the left.<br/>Answers use only document evidence — never guesswork.</p>
+            <div class="suggestions" aria-label="Example questions">
+              <button type="button" class="sug-chip" onclick="useSuggestion(this.textContent)">Who is eligible?</button>
+              <button type="button" class="sug-chip" onclick="useSuggestion(this.textContent)">What documents are required?</button>
+              <button type="button" class="sug-chip" onclick="useSuggestion(this.textContent)">What benefits or support are provided?</button>
+              <button type="button" class="sug-chip" onclick="useSuggestion(this.textContent)">Are there any deadlines or fees?</button>
+            </div>
           </div>
         </div>
         <div class="composer">
@@ -512,8 +530,8 @@ def home():
     </div>
 
     <footer class="footer">
-      <span>ChatMuse</span>
-      <span>Document-grounded answers</span>
+      <span>ChatMuse · Open-source for public good · <a href="https://github.com/s74289335-cmyk/ChatMuse" target="_blank" rel="noopener">GitHub</a></span>
+      <span>Grounded &amp; verified answers · Verify critical legal, medical, or financial decisions with official sources.</span>
     </footer>
   </div>
 
@@ -651,6 +669,37 @@ def home():
       setStatus('Document ID copied.', 'ok');
     }
 
+    function useSuggestion(text) {
+      questionEl.value = text;
+      questionEl.focus();
+    }
+
+    async function deleteCurrentDocument() {
+      const idInput = document.getElementById('docid');
+      const docId = idInput.value.trim();
+      if (!docId) { setStatus('No document loaded to delete.', ''); return; }
+      try {
+        const res = await fetch('/documents/' + encodeURIComponent(docId), { method: 'DELETE' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || ('Delete failed (' + res.status + ')'));
+        idInput.value = '';
+        document.getElementById('metaPages').textContent = '—';
+        document.getElementById('metaChunks').textContent = '—';
+        docBadge.textContent = 'No document';
+        docBadge.className = 'badge neutral';
+        topDot.classList.remove('ready');
+        topStatus.textContent = 'No document loaded';
+        chatLog.innerHTML = '';
+        const fresh = document.createElement('div');
+        fresh.className = 'empty';
+        fresh.innerHTML = '<h3>Document deleted</h3><p>Uploaded file and vector index were removed from this server. Upload a PDF to continue.</p>';
+        chatLog.appendChild(fresh);
+        setStatus('Document and index deleted from server.', 'ok');
+      } catch (err) {
+        setStatus('Delete error: ' + err.message, 'bad');
+      }
+    }
+
     questionEl.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); ask(); }
     });
@@ -660,7 +709,12 @@ def home():
 
 @app.api_route("/health", methods=["GET", "HEAD"])
 def health():
-    return {"status": "ok", "app": settings.app_name, "llm_configured": bool(settings.groq_api_key)}
+    return {
+        "status": "ok",
+        "app": settings.app_name,
+        "llm_configured": bool(settings.groq_api_key or using_local_llm()),
+        "llm_backend": "local" if using_local_llm() else "groq",
+    }
 
 
 @app.post("/upload", response_model=UploadResponse)
@@ -784,4 +838,5 @@ def remove_document(document_id: str):
     if metadata and os.path.exists(metadata["path"]):
         os.remove(metadata["path"])
     delete_document(document_id)
+    _save_documents()
     return {"deleted": True, "document_id": document_id}

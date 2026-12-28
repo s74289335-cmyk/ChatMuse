@@ -3,8 +3,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     app_name: str = "ChatMuse"
+    # Groq cloud LLM (fast default) or any OpenAI-compatible local server (e.g. Ollama).
     groq_api_key: str = ""
     groq_model: str = "qwen/qwen3.8-27b"
+    # Set LLM_BASE_URL to run against Ollama / LM Studio / any local OpenAI-compatible server,
+    # e.g. http://localhost:11434/v1 — enables 100% free and private local inference.
+    llm_base_url: str = ""
+    llm_api_key: str = ""
     embedding_backend: str = "auto"  # "auto" (local MiniLM, fallback hashed), "hashed"
     local_model_dir: str = "./models/all-MiniLM-L6-v2"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
@@ -15,10 +20,10 @@ class Settings(BaseSettings):
     chunk_overlap_words: int = 50
     top_k: int = 12
     selected_chunk_limit: int = 6
-    # Cosine distance for the bundled MiniLM model (lower is more similar).
-    # A permissive gate lets the passage selector + verifier decide relevance,
-    # which avoids false abstentions on short or paraphrased questions.
-    max_cosine_distance: float = 0.78
+    # Cosine distance (lower is more similar). A permissive gate lets the passage
+    # selector and verifier decide relevance, avoiding false abstentions on short
+    # or paraphrased questions.
+    max_cosine_distance: float = 0.98
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 

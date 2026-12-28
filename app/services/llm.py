@@ -8,24 +8,37 @@ from app.config import settings
 NOT_FOUND = "Information not found in the document."
 
 
-def _client():
+def using_local_llm() -> bool:
+    """True when inference is pointed at a local/OpenAI-compatible server (e.g. Ollama)."""
+    return bool(settings.llm_base_url.strip())
+
+
+def _client() -> Groq:
+    if using_local_llm():
+        api_key = settings.llm_api_key or settings.groq_api_key or "ollama"
+        return Groq(api_key=api_key, base_url=settings.llm_base_url.strip(), max_retries=0)
     if not settings.groq_api_key:
-        raise RuntimeError("GROQ_API_KEY is missing. Add it to your .env file.")
+        raise RuntimeError("GROQ_API_KEY is missing. Add it to .env, or set LLM_BASE_URL for a local LLM.")
     return Groq(api_key=settings.groq_api_key, max_retries=0)
 
 
 def _call(prompt: str, json_mode: bool = False) -> str:
-    """Call Groq with backoff on rate limits (free tier has a low TPM cap)."""
+    """Call Groq cloud or an OpenAI-compatible local server, with rate-limit backoff."""
     kwargs = {
         "model": settings.groq_model,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.0,
-        "max_completion_tokens": 400 if json_mode else 1100,
     }
+    # Groq's SDK exposes max_completion_tokens; standard OpenAI-compatible servers
+    # (like Ollama) expect max_tokens.
+    if using_local_llm():
+        kwargs["max_tokens"] = 700 if json_mode else 1100
+    else:
+        kwargs["max_completion_tokens"] = 400 if json_mode else 1100
+        if "gpt-oss" in settings.groq_model:
+            kwargs["extra_body"] = {"reasoning_effort": "low"}
     if json_mode:
         kwargs["response_format"] = {"type": "json_object"}
-    if "gpt-oss" in settings.groq_model:
-        kwargs["extra_body"] = {"reasoning_effort": "low"}
 
     delays = [2, 4, 8, 15, 25]
     for attempt in range(len(delays) + 1):
@@ -33,11 +46,28 @@ def _call(prompt: str, json_mode: bool = False) -> str:
             response = _client().chat.completions.create(**kwargs)
             return (response.choices[0].message.content or "").strip()
         except Exception as exc:
-            rate_limited = "429" in str(exc) or "rate_limit" in str(exc).lower()
+            msg = str(exc)
+            # Some local servers do not implement JSON response_format; retry in plain prompt mode.
+            if json_mode and "response_format" in kwargs and ("400" in msg or "response_format" in msg.lower()):
+                kwargs.pop("response_format")
+                continue
+            rate_limited = "429" in msg or "rate_limit" in msg.lower()
             if not rate_limited or attempt == len(delays):
                 raise
             time.sleep(delays[attempt])
     return ""
+
+
+def _parse_json(raw: str) -> dict:
+    """Parse JSON from LLM output, tolerating Markdown code fences from local models."""
+    text = (raw or "").strip()
+    try:
+        return json.loads(text)
+    except ValueError:
+        match = re.search(r"\{.*\}", text, re.S)
+        if match:
+            return json.loads(match.group(0))
+        raise
 
 
 def _context(chunks: list[dict]) -> str:
@@ -64,7 +94,7 @@ def _clean_text(text: str) -> str:
 
 
 def select_chunks(question: str, chunks: list[dict], limit: int = 6) -> list[dict]:
-    """Second-stage passage selector: pick the excerpts actually relevant to the question."""
+    """Passage selector: pick the excerpts actually relevant to the question (large result sets)."""
     # Show full 300-word chunks (typically <2200 chars): relevant facts often sit
     # partway through a chunk, so truncating to 600 chars missed entire sections.
     catalog = "\n\n".join(
@@ -83,7 +113,7 @@ EXCERPTS:
 {catalog}
 """
     try:
-        data = json.loads(_call(prompt, json_mode=True) or "{}")
+        data = _parse_json(_call(prompt, json_mode=True) or "{}")
         ids = set(data.get("chunk_ids", []))
         selected = [c for c in chunks if c["id"] in ids][:limit]
         return selected or chunks[:min(3, limit)]
@@ -154,7 +184,7 @@ DOCUMENT EXCERPTS:
 {context}
 """
     try:
-        data = json.loads(_call(prompt, json_mode=True) or "{}")
+        data = _parse_json(_call(prompt, json_mode=True) or "{}")
         return {
             "agent": "evidence_verifier",
             "supported": bool(data.get("supported", False)),

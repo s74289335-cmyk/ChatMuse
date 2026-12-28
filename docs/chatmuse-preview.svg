@@ -125,12 +125,14 @@
   <text x="102" y="396" font-size="8.5" fill="#8b8b93">Choose File   No file chosen</text>
   <rect x="94" y="404" width="272" height="0.1" fill="none"/>
 
-  <!-- Document ID + Copy -->
+  <!-- Document ID + Copy + Delete -->
   <text x="62" y="430" font-size="11" font-weight="600" fill="#d4d4d8">Document ID</text>
-  <rect x="62" y="438" width="252" height="34" rx="10" fill="#000000" fill-opacity=".6" stroke="#ffffff" stroke-opacity=".10"/>
-  <text x="74" y="459" font-size="10.5" fill="#6b6b73">Document ID will appear here</text>
-  <rect x="322" y="438" width="76" height="34" rx="10" fill="#ffffff" fill-opacity=".035" stroke="#ffffff" stroke-opacity=".10"/>
-  <text x="360" y="459" font-size="11" font-weight="600" fill="#ccccd2" text-anchor="middle">Copy</text>
+  <rect x="62" y="438" width="176" height="34" rx="10" fill="#000000" fill-opacity=".6" stroke="#ffffff" stroke-opacity=".10"/>
+  <text x="72" y="459" font-size="10" fill="#6b6b73">Document ID...</text>
+  <rect x="246" y="438" width="70" height="34" rx="10" fill="#ffffff" fill-opacity=".035" stroke="#ffffff" stroke-opacity=".10"/>
+  <text x="281" y="459" font-size="11" font-weight="600" fill="#ccccd2" text-anchor="middle">Copy</text>
+  <rect x="324" y="438" width="74" height="34" rx="10" fill="#ffffff" fill-opacity=".035" stroke="#ffffff" stroke-opacity=".10"/>
+  <text x="361" y="459" font-size="11" font-weight="600" fill="#ccccd2" text-anchor="middle">Delete</text>
 
   <!-- Metrics -->
   <rect x="62" y="486" width="162" height="48" rx="12" fill="#ffffff" fill-opacity=".025" stroke="#ffffff" stroke-opacity=".10"/>
@@ -158,13 +160,23 @@
   <text x="1110" y="136" font-size="10.5" font-weight="600" fill="#8b8b93" text-anchor="middle">Ready</text>
 
   <!-- Empty state -->
-  <g transform="translate(746,236) scale(1.1)">
+  <g transform="translate(736,180) scale(1.05)">
     <rect width="64" height="64" rx="20" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".16"/>
     <g transform="translate(8,8) scale(0.75)"><use href="#muse-mini"/></g>
   </g>
-  <text x="801" y="346" font-size="20" font-weight="620" fill="#fafafa" text-anchor="middle">Ask about your document</text>
-  <text x="801" y="372" font-size="13" fill="#8b8b93" text-anchor="middle">Upload a PDF on the left, then ask a question.</text>
-  <text x="801" y="391" font-size="13" fill="#8b8b93" text-anchor="middle">Answers are grounded in the document’s content.</text>
+  <text x="801" y="290" font-size="20" font-weight="620" fill="#fafafa" text-anchor="middle">Ask about your document</text>
+  <text x="801" y="314" font-size="12.5" fill="#8b8b93" text-anchor="middle">Upload a policy, scheme, handbook, or guide PDF on the left.</text>
+  <text x="801" y="332" font-size="12.5" fill="#8b8b93" text-anchor="middle">Answers use only document evidence — never guesswork.</text>
+
+  <!-- Suggestion chips -->
+  <rect x="632" y="356" width="112" height="30" rx="15" fill="#ffffff" fill-opacity=".035" stroke="#ffffff" stroke-opacity=".10"/>
+  <text x="688" y="375" font-size="11" fill="#d4d4d8" text-anchor="middle">Who is eligible?</text>
+  <rect x="752" y="356" width="198" height="30" rx="15" fill="#ffffff" fill-opacity=".035" stroke="#ffffff" stroke-opacity=".10"/>
+  <text x="851" y="375" font-size="11" fill="#d4d4d8" text-anchor="middle">What documents are required?</text>
+  <rect x="558" y="394" width="238" height="30" rx="15" fill="#ffffff" fill-opacity=".035" stroke="#ffffff" stroke-opacity=".10"/>
+  <text x="677" y="413" font-size="11" fill="#d4d4d8" text-anchor="middle">What benefits or support are provided?</text>
+  <rect x="806" y="394" width="198" height="30" rx="15" fill="#ffffff" fill-opacity=".035" stroke="#ffffff" stroke-opacity=".10"/>
+  <text x="905" y="413" font-size="11" fill="#d4d4d8" text-anchor="middle">Are there any deadlines or fees?</text>
 
   <!-- Composer -->
   <line x1="442" y1="484" x2="1160" y2="484" stroke="#ffffff" stroke-opacity=".10"/>
@@ -180,6 +192,7 @@
   <text x="560" y="576" font-size="9.5" fill="#b4b4bc" text-anchor="middle">Enter</text>
   <text x="581" y="576" font-size="10.5" fill="#7c7c85">to send.</text>
 
-  <!-- Footer (no API docs link) -->
-  <text x="40" y="609" font-size="11.5" fill="#707079">ChatMuse</text>
+  <!-- Footer (open-source, no API docs link) -->
+  <text x="40" y="609" font-size="11.5" fill="#8b8b93">ChatMuse · Open-source for public good · GitHub</text>
+  <text x="1160" y="609" font-size="11.5" fill="#707079" text-anchor="end">Grounded &amp; verified answers · Verify critical decisions with official sources.</text>
 </svg>
